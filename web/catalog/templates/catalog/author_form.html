@@ -1,0 +1,12 @@
+{% extends "catalog/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Новый автор" %}{% endblock %}
+{% block content %}
+<h1>{% trans "Новый автор" %}</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">{% trans "Сохранить" %}</button>
+</form>
+<p><a href="{% url 'catalog:author_list' %}">{% trans "Назад" %}</a></p>
+{% endblock %}

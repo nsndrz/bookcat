@@ -1,0 +1,15 @@
+{% extends "catalog/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Авторы" %}{% endblock %}
+{% block content %}
+<h1>{% trans "Авторы" %}</h1>
+<table>
+  <tr><th>{% trans "Фамилия" %}</th><th>{% trans "Имя" %}</th><th>{% trans "Отчество" %}</th></tr>
+  {% for author in authors %}
+  <tr><td>{{ author.last_name }}</td><td>{{ author.first_name }}</td><td>{{ author.middle_name }}</td></tr>
+  {% empty %}
+  <tr><td colspan="3">{% trans "Пока нет авторов" %}</td></tr>
+  {% endfor %}
+</table>
+<p><a href="{% url 'catalog:author_create' %}">{% trans "Добавить автора" %}</a></p>
+{% endblock %}
