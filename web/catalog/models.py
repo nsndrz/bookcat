@@ -7,6 +7,6 @@ class Book(models.Model):
     author = models.ForeignKey(
         "authors.Author",
         on_delete=models.PROTECT,      # как было у тебя — поставь своё
-        related_name="books",
+        related_name="catalog_books",
         verbose_name=_("автор"),
     )

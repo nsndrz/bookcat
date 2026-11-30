@@ -1,0 +1,307 @@
+from decimal import Decimal
+
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+
+from core.languages import LANGUAGE_CHOICES
+
+from .validators import (
+    isbn13_from_isbn10,
+    normalize_isbn,
+    validate_isbn_10,
+    validate_isbn_13,
+)
+
+YEAR_VALIDATORS = [MinValueValidator(1), MaxValueValidator(2100)]
+
+
+class BookContributorRole(models.TextChoices):
+    AUTHOR = "author", _("автор")
+    COMPILER = "compiler", _("составитель")
+    EDITOR = "editor", _("редактор")
+
+
+class EditionContributorRole(models.TextChoices):
+    TRANSLATOR = "translator", _("переводчик")
+    EDITOR = "editor", _("редактор")
+    ILLUSTRATOR = "illustrator", _("иллюстратор")
+
+
+class CoverType(models.TextChoices):
+    HARD = "hard", _("твёрдая")
+    SOFT = "soft", _("мягкая")
+    HARD_SUP = "hard_sup", _("твёрдая с суперобложкой")
+    SOFT_SUP = "soft_sup", _("мягкая с суперобложкой")
+    INTEGRAL = "integral", _("интегральная")
+    LEATHER = "leather", _("кожаная")
+    OTHER = "other", _("другая")
+
+
+class Book(models.Model):
+    """Произведение — существует независимо от конкретного издания."""
+
+    title = models.CharField(_("заголовок"), max_length=500, db_index=True)
+    original_language = models.CharField(
+        _("язык оригинала"),
+        max_length=8,
+        choices=LANGUAGE_CHOICES,
+        blank=True,
+        help_text=_("Язык, на котором произведение написано."),
+    )
+    subtitle = models.CharField(_("подзаголовок"), max_length=500, blank=True)
+
+    authors = models.ManyToManyField(
+        "authors.Author",
+        through="BookContributor",
+        related_name="books",
+        blank=True,
+        verbose_name=_("авторы и участники"),
+    )
+
+    written_year = models.PositiveSmallIntegerField(
+        _("год написания / первого издания"),
+        null=True,
+        blank=True,
+        validators=YEAR_VALIDATORS,
+    )
+
+    series = models.ForeignKey(
+        "series.Series",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="books",
+        verbose_name=_("цикл"),
+    )
+    series_volume = models.CharField(
+        _("том в цикле"),
+        max_length=20,
+        blank=True,
+        help_text=_("Строкой: «1», «2а», «IV», «0.5»."),
+    )
+
+    created_at = models.DateTimeField(_("создано"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("изменено"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("книга")
+        verbose_name_plural = _("книги")
+        ordering = ("title",)
+        indexes = [models.Index(fields=("series", "series_volume"))]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class BookContributor(models.Model):
+    """Роль участника на уровне произведения."""
+
+    book = models.ForeignKey(
+        Book, on_delete=models.CASCADE, related_name="contributors", verbose_name=_("книга")
+    )
+    author = models.ForeignKey(
+        "authors.Author",
+        on_delete=models.PROTECT,
+        related_name="book_contributions",
+        verbose_name=_("участник"),
+    )
+    role = models.CharField(
+        _("роль"), max_length=16, choices=BookContributorRole, default=BookContributorRole.AUTHOR
+    )
+    position = models.PositiveSmallIntegerField(_("порядок"), default=0)
+
+    class Meta:
+        verbose_name = _("участник книги")
+        verbose_name_plural = _("участники книги")
+        ordering = ("role", "position", "pk")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("book", "author", "role"), name="bookcontributor_unique_book_author_role"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.author} — {self.get_role_display()}"
+
+
+class PublisherSeries(models.Model):
+    """Издательская серия (не путать с авторским циклом)."""
+
+    publisher = models.ForeignKey(
+        "books.Publisher",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="series",
+        verbose_name=_("издательство"),
+    )
+    title = models.CharField(_("название серии"), max_length=255)
+
+    class Meta:
+        verbose_name = _("издательская серия")
+        verbose_name_plural = _("издательские серии")
+        ordering = ("title",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=("publisher", "title"), name="publisherseries_unique_publisher_title"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class Edition(models.Model):
+    """Конкретное издание и одновременно физический экземпляр."""
+
+    book = models.ForeignKey(
+        Book, on_delete=models.CASCADE, related_name="editions", verbose_name=_("книга")
+    )
+
+    publisher = models.ForeignKey(
+        "books.Publisher",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="editions",
+        verbose_name=_("издательство"),
+    )
+    published_year = models.PositiveSmallIntegerField(
+        _("год издания"), null=True, blank=True, validators=YEAR_VALIDATORS
+    )
+
+    isbn_10 = models.CharField(
+        _("ISBN-10"),
+        max_length=10,
+        null=True,
+        blank=True,
+        unique=True,
+        validators=[validate_isbn_10],
+        help_text=_("Цифры и X в конце; дефисы можно вводить, они отбрасываются."),
+    )
+    isbn_13 = models.CharField(
+        _("ISBN-13"),
+        max_length=13,
+        null=True,
+        blank=True,
+        unique=True,
+        validators=[validate_isbn_13],
+    )
+
+    publisher_series = models.ForeignKey(
+        PublisherSeries,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="editions",
+        verbose_name=_("издательская серия"),
+    )
+
+    cover_type = models.CharField(
+        _("тип обложки"), max_length=16, choices=CoverType, blank=True
+    )
+    language = models.CharField(
+        _("язык издания"), max_length=8, choices=LANGUAGE_CHOICES, blank=True
+    )
+    pages = models.PositiveIntegerField(
+        _("число страниц"), null=True, blank=True, validators=[MinValueValidator(1)]
+    )
+
+    purchased_at = models.DateField(_("дата приобретения"), null=True, blank=True)
+    price = models.DecimalField(
+        _("цена приобретения"),
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0"))],
+    )
+    currency = models.CharField(_("валюта"), max_length=3, default="RUB")
+
+    is_read = models.BooleanField(_("прочитано"), default=False)
+    read_at = models.DateField(_("дата прочтения"), null=True, blank=True)
+
+    notes = models.TextField(_("примечания"), blank=True)
+    created_at = models.DateTimeField(_("создано"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("изменено"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("издание")
+        verbose_name_plural = _("издания")
+        ordering = ("book", "published_year")
+        indexes = [
+            models.Index(fields=("book", "published_year")),
+            models.Index(fields=("is_read",)),
+        ]
+
+    def __str__(self) -> str:
+        parts = [str(self.book)]
+        if self.published_year:
+            parts.append(str(self.published_year))
+        if self.publisher_id:
+            parts.append(str(self.publisher))
+        return ", ".join(parts)
+
+    def clean(self):
+        super().clean()
+        self.isbn_10 = normalize_isbn(self.isbn_10)
+        self.isbn_13 = normalize_isbn(self.isbn_13)
+
+        if self.isbn_10 and not self.isbn_13:
+            self.isbn_13 = isbn13_from_isbn10(self.isbn_10)
+        elif self.isbn_10 and self.isbn_13:
+            expected = isbn13_from_isbn10(self.isbn_10)
+            if self.isbn_13 != expected:
+                raise ValidationError(
+                    {"isbn_13": _("ISBN-13 не соответствует ISBN-10 (%(expected)s).")
+                     % {"expected": expected}}
+                )
+        if self.read_at and not self.is_read:
+            self.is_read = True
+
+
+class EditionContributor(models.Model):
+    """Роль участника на уровне конкретного издания (переводчик и т. п.)."""
+
+    edition = models.ForeignKey(
+        Edition, on_delete=models.CASCADE, related_name="contributors", verbose_name=_("издание")
+    )
+    author = models.ForeignKey(
+        "authors.Author",
+        on_delete=models.PROTECT,
+        related_name="edition_contributions",
+        verbose_name=_("участник"),
+    )
+    role = models.CharField(
+        _("роль"),
+        max_length=16,
+        choices=EditionContributorRole,
+        default=EditionContributorRole.TRANSLATOR,
+    )
+    position = models.PositiveSmallIntegerField(_("порядок"), default=0)
+
+    class Meta:
+        verbose_name = _("участник издания")
+        verbose_name_plural = _("участники издания")
+        ordering = ("role", "position", "pk")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("edition", "author", "role"),
+                name="editioncontributor_unique_edition_author_role",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.author} — {self.get_role_display()}"
+
+class Publisher(models.Model):
+    name = models.CharField(_("название"), max_length=500, db_index=True)
+
+    class Meta:
+        verbose_name = _("издательство")
+        verbose_name_plural = _("издательства")
+        ordering = ("name",)
+
+    def __str__(self) -> str:
+        return f"{self.name}"
