@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -8,8 +9,11 @@ class Series(models.Model):
     """Авторский цикл. Название уникально: в цикл могут входить книги разных авторов."""
 
     title = models.CharField(_("название цикла"), max_length=255, unique=True)
-    original_language = models.CharField(
-        _("язык оригинала"), max_length=8, choices=LANGUAGE_CHOICES, blank=True
+    total_books = models.PositiveSmallIntegerField(
+        _("книг в цикле"),
+        null=True,
+        blank=True,
+        help_text=_("Всего книг в цикле по данным автора/издателя. Пусто — неизвестно."),
     )
     description = models.TextField(_("описание"), blank=True)
 
@@ -20,3 +24,20 @@ class Series(models.Model):
 
     def __str__(self) -> str:
         return self.title
+
+    @property
+    def owned_books(self) -> int:
+        """Сколько книг цикла заведено в каталоге."""
+        return self.books.count()
+
+    def clean(self):
+        super().clean()
+        if self.total_books is not None and self.pk:
+            owned = self.books.count()
+            if self.total_books < owned:
+                raise ValidationError(
+                    {"total_books": _(
+                        "В цикле не может быть меньше книг (%(total)d), "
+                        "чем заведено в каталоге (%(owned)d)."
+                    ) % {"total": self.total_books, "owned": owned}}
+                )

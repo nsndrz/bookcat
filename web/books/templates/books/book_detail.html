@@ -1,0 +1,34 @@
+{% load i18n %}
+
+{% block content %}
+  <h1>{{ book.title }}{% if book.subtitle %}. {{ book.subtitle }}{% endif %}</h1>
+
+  <h2>{% translate "Участники" %}</h2>
+  <ul>
+    {% for c in book.contributors.all %}
+      <li>
+        <a href="{{ c.author.get_absolute_url }}">{{ c.author.display_name }}</a>
+        — {{ c.get_role_display }}
+      </li>
+    {% empty %}
+      <li>—</li>
+    {% endfor %}
+  </ul>
+
+  {% if book.series %}
+    <p>{% translate "Цикл" %}: {{ book.series.title }}{% if book.series_volume %}, {% translate "том" %} {{ book.series_volume }}{% endif %}</p>
+  {% endif %}
+
+  <h2>{% translate "Издания" %}</h2>
+  <ul>
+    {% for e in book.editions.all %}
+      <li>
+        {{ e.display_title }}{% if e.published_year %}, {{ e.published_year }}{% endif %}
+        {% if e.pages %}, {{ e.pages }} {% translate "с." %}{% endif %}
+        {% if e.is_read %}({% translate "прочитано" %}){% endif %}
+      </li>
+    {% empty %}
+      <li>—</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

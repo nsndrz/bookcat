@@ -1,0 +1,78 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <title>{{ author.display_name }}</title>
+</head>
+<body>
+  <p><a href="{% url 'authors:author_list' %}">← {% translate "Все авторы" %}</a></p>
+
+  <h1>
+    {{ author.display_name }}
+    {% if author.is_pseudonym %}<em>({% translate "псевдоним" %})</em>{% endif %}
+  </h1>
+
+  <h2>{% translate "Написания имени" %}</h2>
+  <table>
+    <tr>
+      <th>{% translate "Язык" %}</th>
+      <th>{% translate "Фамилия" %}</th>
+      <th>{% translate "Имя" %}</th>
+      <th>{% translate "Отчество" %}</th>
+      <th></th>
+    </tr>
+    {% for name in author.names.all %}
+      <tr>
+        <td>{{ name.language }}</td>
+        <td>{{ name.last_name }}</td>
+        <td>{{ name.first_name }}</td>
+        <td>{{ name.middle_name }}</td>
+        <td>{% if name.is_native %}{% translate "родное" %}{% endif %}</td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <h2>{% translate "Даты" %}</h2>
+  <table>
+    <tr>
+      <th></th>
+      <th>{% translate "Год" %}</th>
+      <th>{% translate "Месяц" %}</th>
+      <th>{% translate "День" %}</th>
+    </tr>
+    <tr>
+      <th>{% translate "Рождение" %}</th>
+      <td>{{ author.birth_year|default_if_none:"—" }}</td>
+      <td>{{ author.birth_month|default_if_none:"—" }}</td>
+      <td>{{ author.birth_day|default_if_none:"—" }}</td>
+    </tr>
+    <tr>
+      <th>{% translate "Смерть" %}</th>
+      <td>{{ author.death_year|default_if_none:"—" }}</td>
+      <td>{{ author.death_month|default_if_none:"—" }}</td>
+      <td>{{ author.death_day|default_if_none:"—" }}</td>
+    </tr>
+  </table>
+
+  {% if author.is_pseudonym %}
+    <h2>{% translate "Реальные авторы" %}</h2>
+    <ul>
+      {% for real in author.real_authors.all %}
+        <li><a href="{{ real.get_absolute_url }}">{{ real.display_name }}</a></li>
+      {% empty %}
+        <li>—</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <h2>{% translate "Псевдонимы" %}</h2>
+  <ul>
+    {% for pseudo in author.pseudonyms.all %}
+      <li><a href="{{ pseudo.get_absolute_url }}">{{ pseudo.display_name }}</a></li>
+    {% empty %}
+      <li>—</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

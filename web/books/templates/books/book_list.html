@@ -1,0 +1,18 @@
+{% load i18n %}
+
+{% block content %}
+  <h1>{% translate "Книги" %}</h1>
+  <ul>
+    {% for book in books %}
+      <li>
+        <a href="{{ book.get_absolute_url }}">{{ book.title }}</a>
+        {% for c in book.contributors.all %}
+          {% if c.role == "author" %}{{ c.author.display_name }}{% if not forloop.last %}, {% endif %}{% endif %}
+        {% endfor %}
+        {% if book.written_year %} — {{ book.written_year }}{% endif %}
+      </li>
+    {% empty %}
+      <li>{% translate "Книг пока нет." %}</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

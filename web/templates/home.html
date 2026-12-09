@@ -1,0 +1,14 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <title>bookcat</title>
+</head>
+<body>
+  <h1>bookcat</h1>
+  <p>{% translate "Сайт в разработке." %}</p>
+  <p><a href="{% url 'books:book_list' %}">{% translate "Библиотека" %}</a></p>
+  <p><a href="{% url 'authors:author_list' %}">{% translate "Авторы" %}</a></p>
+</body>
+</html>

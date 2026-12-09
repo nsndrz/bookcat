@@ -1,0 +1,54 @@
+from django.db.models import F, Value
+from django.db.models.functions import Coalesce, NullIf
+from django.views.generic import DetailView, ListView
+
+from .models import Book, Edition
+
+
+class EditionList(ListView):
+    model = Edition
+    template_name = "books/edition_list.html"
+    context_object_name = "editions"
+    paginate_by = 50
+
+    def get_queryset(self):
+        qs = (
+            Edition.objects.select_related("book", "publisher", "publisher_series")
+            .prefetch_related("book__contributors__author__names")
+            .annotate(
+                sort_title=Coalesce(NullIf("title", Value("")), F("book__title"))
+            )
+            .order_by("sort_title", "published_year")
+        )
+        q = self.request.GET.get("q", "").strip()
+        if q:
+            qs = qs.filter(
+                Q(sort_title__icontains=q) | Q(book__title__icontains=q)
+            )
+        return qs
+
+
+class EditionDetail(DetailView):
+    model = Edition
+    template_name = "books/edition_detail.html"
+    context_object_name = "edition"
+
+    def get_queryset(self):
+        return Edition.objects.select_related(
+            "book", "publisher", "publisher_series"
+        ).prefetch_related(
+            "book__contributors__author__names",
+            "book__editions__publisher",
+        )
+
+class BookDetail(DetailView):
+    model = Book
+    template_name = "books/book_detail.html"
+    context_object_name = "book"
+
+    def get_queryset(self):
+        return Book.objects.select_related("series").prefetch_related(
+            "contributors__author__names",
+            "editions__publisher",
+            "editions__publisher_series",
+        )

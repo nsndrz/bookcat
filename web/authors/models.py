@@ -7,6 +7,7 @@ from django.db import models
 from django.db.models import OuterRef, Q, Subquery
 from django.db.models.functions import Coalesce
 from django.utils.translation import get_language, gettext_lazy as _
+from django.urls import reverse
 
 # Язык написания: любой код BCP-47, не только из settings.LANGUAGES.
 validate_language = RegexValidator(
@@ -313,3 +314,6 @@ class Author(models.Model):
                 )
             )
         return False
+
+    def get_absolute_url(self):
+        return reverse("authors:author_detail", args=[self.pk])

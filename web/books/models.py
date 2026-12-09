@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.urls import reverse
 
 from core.languages import LANGUAGE_CHOICES
 
@@ -41,7 +42,13 @@ class CoverType(models.TextChoices):
 class Book(models.Model):
     """Произведение — существует независимо от конкретного издания."""
 
-    title = models.CharField(_("заголовок"), max_length=500, db_index=True)
+    title = models.CharField(
+        _("заголовок"),
+        max_length=500,
+        db_index=True,
+        help_text=_("Заголовок на языке оригинала."),
+    )
+
     original_language = models.CharField(
         _("язык оригинала"),
         max_length=8,
@@ -92,6 +99,9 @@ class Book(models.Model):
 
     def __str__(self) -> str:
         return self.title
+
+    def get_absolute_url(self):
+        return reverse("books:book_detail", args=[self.pk])
 
 
 class BookContributor(models.Model):
@@ -159,6 +169,20 @@ class Edition(models.Model):
         Book, on_delete=models.CASCADE, related_name="editions", verbose_name=_("книга")
     )
 
+    title = models.CharField(
+        _("заголовок издания"),
+        max_length=500,
+        blank=True,
+        default="",
+        help_text=_(
+            "Заголовок на языке издания. Пусто — совпадает с заголовком книги."
+        ),
+    )
+
+    subtitle = models.CharField(
+        _("подзаголовок издания"), max_length=500, blank=True, default=""
+    )
+
     publisher = models.ForeignKey(
         "books.Publisher",
         on_delete=models.PROTECT,
@@ -167,6 +191,7 @@ class Edition(models.Model):
         related_name="editions",
         verbose_name=_("издательство"),
     )
+
     published_year = models.PositiveSmallIntegerField(
         _("год издания"), null=True, blank=True, validators=YEAR_VALIDATORS
     )
@@ -209,6 +234,7 @@ class Edition(models.Model):
     )
 
     purchased_at = models.DateField(_("дата приобретения"), null=True, blank=True)
+
     price = models.DecimalField(
         _("цена приобретения"),
         max_digits=10,
@@ -235,13 +261,21 @@ class Edition(models.Model):
             models.Index(fields=("is_read",)),
         ]
 
+    @property
+    def display_title(self) -> str:
+        """Заголовок для показа: собственный, иначе заголовок произведения."""
+        return self.title or self.book.title
+
     def __str__(self) -> str:
-        parts = [str(self.book)]
+        parts = [self.display_title]
         if self.published_year:
             parts.append(str(self.published_year))
         if self.publisher_id:
             parts.append(str(self.publisher))
         return ", ".join(parts)
+
+    def get_absolute_url(self):
+        return reverse("books:edition_detail", args=[self.pk])
 
     def clean(self):
         super().clean()

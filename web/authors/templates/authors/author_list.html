@@ -11,7 +11,7 @@
   <ul>
     {% for author in authors %}
       <li>
-        {{ author.display_name }}
+        <a href="{{ author.get_absolute_url }}">{{ author.display_name }}</a>
         {% if author.is_pseudonym %}<em>({% translate "псевдоним" %})</em>{% endif %}
         {% if author.birth_year %}— {{ author.birth_year }}{% if author.death_year %}–{{ author.death_year }}{% endif %}{% endif %}
       </li>

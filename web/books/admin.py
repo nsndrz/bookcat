@@ -31,6 +31,7 @@ class EditionInline(admin.StackedInline):
     autocomplete_fields = ("publisher", "publisher_series")
     fieldsets = (
         (None, {"fields": ("publisher", "published_year", "publisher_series")}),
+        (_("Заголовок издания"), {"fields": ("title", "subtitle")}),
         (_("Идентификаторы"), {"fields": ("isbn_10", "isbn_13")}),
         (_("Описание"), {"fields": ("cover_type", "language", "pages")}),
         (_("Приобретение"), {"fields": ("purchased_at", "price", "currency")}),
@@ -67,14 +68,11 @@ class BookAdmin(admin.ModelAdmin):
 
 @admin.register(Edition)
 class EditionAdmin(admin.ModelAdmin):
-    list_display = (
-        "book", "published_year", "publisher", "cover_type", "language", "pages", "is_read",
-    )
-    list_filter = ("is_read", "cover_type", "language", "publisher")
-    search_fields = ("book__title", "isbn_10", "isbn_13", "publisher__name")
+    list_display = ("__str__", "book", "publisher", "published_year", "is_read")
+    list_select_related = ("book", "publisher")
+    list_filter = ("is_read", "language", "cover_type")
+    search_fields = ("title", "book__title", "isbn_10", "isbn_13", "publisher__name")
     autocomplete_fields = ("book", "publisher", "publisher_series")
-    inlines = (EditionContributorInline,)
-    date_hierarchy = "purchased_at"
 
 
 @admin.register(Publisher)

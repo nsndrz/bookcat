@@ -1,0 +1,112 @@
+{% load i18n %}
+
+{% block title %}{{ edition.display_title }}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'books:edition_list' %}">← {% translate "Все издания" %}</a></p>
+
+  <h1>{{ edition.display_title }}{% if edition.subtitle %}. {{ edition.subtitle }}{% endif %}</h1>
+
+  {% if edition.title and edition.title != edition.book.title %}
+    <p>
+      {% translate "Оригинал" %}:
+      <a href="{% url 'books:book_detail' edition.book.pk %}">{{ edition.book.title }}</a>
+    </p>
+  {% endif %}
+
+  <h2>{% translate "Произведение" %}</h2>
+  <ul>
+    {% for c in edition.book.contributors.all %}
+      <li>
+        <a href="{{ c.author.get_absolute_url }}">{{ c.author.display_name }}</a>
+        — {{ c.get_role_display }}
+      </li>
+    {% empty %}
+      <li>—</li>
+    {% endfor %}
+  </ul>
+
+{% if edition.book.series %}
+  <p>
+    {% translate "Цикл" %}:
+    {{ edition.book.series.title }}{% if edition.book.series_volume %}, {% translate "том" %} {{ edition.book.series_volume }}{% endif %}
+    {% with total=edition.book.series.total_books owned=edition.book.series.owned_books %}
+      {% if total %} ({{ owned }} {% translate "из" %} {{ total }}){% elif owned > 1 %} ({{ owned }} {% translate "кн. в каталоге" %}){% endif %}
+    {% endwith %}
+  </p>
+{% endif %}
+
+  <h2>{% translate "Издание" %}</h2>
+  <dl>
+    {% if edition.publisher %}
+      <dt>{% translate "Издательство" %}</dt>
+      <dd>{{ edition.publisher }}{% if edition.publisher_series %} — {{ edition.publisher_series }}{% endif %}</dd>
+    {% endif %}
+
+    {% if edition.published_year %}
+      <dt>{% translate "Год" %}</dt>
+      <dd>{{ edition.published_year }}</dd>
+    {% endif %}
+
+    {% if edition.language %}
+      <dt>{% translate "Язык" %}</dt>
+      <dd>{{ edition.get_language_display }}</dd>
+    {% endif %}
+
+    {% if edition.pages %}
+      <dt>{% translate "Страниц" %}</dt>
+      <dd>{{ edition.pages }}</dd>
+    {% endif %}
+
+    {% if edition.cover_type %}
+      <dt>{% translate "Переплёт" %}</dt>
+      <dd>{{ edition.get_cover_type_display }}</dd>
+    {% endif %}
+
+    {% if edition.isbn_13 or edition.isbn_10 %}
+      <dt>ISBN</dt>
+      <dd>
+        {% if edition.isbn_13 %}{{ edition.isbn_13 }}{% endif %}
+        {% if edition.isbn_10 %}{% if edition.isbn_13 %} / {% endif %}{{ edition.isbn_10 }}{% endif %}
+      </dd>
+    {% endif %}
+
+    <dt>{% translate "Прочитано" %}</dt>
+    <dd>
+      {% if edition.is_read %}
+        {% translate "да" %}{% if edition.read_at %}, {{ edition.read_at|date:"d.m.Y" }}{% endif %}
+      {% else %}
+        {% translate "нет" %}
+      {% endif %}
+    </dd>
+
+    {% if edition.purchased_at or edition.price %}
+      <dt>{% translate "Приобретение" %}</dt>
+      <dd>
+        {% if edition.purchased_at %}{{ edition.purchased_at|date:"d.m.Y" }}{% endif %}
+        {% if edition.price %}{% if edition.purchased_at %} — {% endif %}{{ edition.price }} {{ edition.currency }}{% endif %}
+      </dd>
+    {% endif %}
+  </dl>
+
+  {% if edition.notes %}
+    <h2>{% translate "Заметки" %}</h2>
+    <p>{{ edition.notes|linebreaks }}</p>
+  {% endif %}
+
+  {% with others=edition.book.editions.all %}
+    {% if others|length > 1 %}
+      <h2>{% translate "Другие издания этой книги" %}</h2>
+      <ul>
+        {% for e in others %}
+          {% if e.pk != edition.pk %}
+            <li>
+              <a href="{{ e.get_absolute_url }}">{{ e.display_title }}</a>{% if e.published_year %}, {{ e.published_year }}{% endif %}
+              {% if e.publisher %} — {{ e.publisher }}{% endif %}
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+{% endblock %}
