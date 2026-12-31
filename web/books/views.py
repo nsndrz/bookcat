@@ -1,4 +1,4 @@
-from django.db.models import F, Value
+from django.db.models import F, Q, Value
 from django.db.models.functions import Coalesce, NullIf
 from django.views.generic import DetailView, ListView
 
@@ -39,6 +39,7 @@ class EditionDetail(DetailView):
         ).prefetch_related(
             "book__contributors__author__names",
             "book__editions__publisher",
+            "contributors__author__names",
         )
 
 class BookDetail(DetailView):

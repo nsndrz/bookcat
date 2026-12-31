@@ -23,4 +23,5 @@ class AuthorDetail(DetailView):
             "names",
             "real_authors__names",
             "pseudonyms__names",
+            "book_contributions__book",
         )

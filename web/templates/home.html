@@ -1,14 +1,28 @@
+{% extends "base.html" %}
 {% load i18n %}
-<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}">
-<head>
-  <meta charset="utf-8">
-  <title>bookcat</title>
-</head>
-<body>
-  <h1>bookcat</h1>
-  <p>{% translate "Сайт в разработке." %}</p>
-  <p><a href="{% url 'books:book_list' %}">{% translate "Библиотека" %}</a></p>
-  <p><a href="{% url 'authors:author_list' %}">{% translate "Авторы" %}</a></p>
-</body>
-</html>
+
+{% block title %}bookcat{% endblock %}
+
+{% block content %}
+  <div class="hero">
+    <p class="eyebrow">{% translate "Домашняя библиотека" %}</p>
+    <h1>{% translate "Каталог книг" %}</h1>
+    <p class="hero-text">
+      {% translate "Издания, авторы, циклы и издательские серии — в одном месте. Поиск по заголовку, выходные данные, отметки о прочтении." %}
+    </p>
+  </div>
+
+  <div class="cards">
+    <a class="card" href="{% url 'books:edition_list' %}">
+      <span class="card-title">{% translate "Библиотека" %}</span>
+      <span class="card-text">{% translate "Все издания в наличии: авторы, издательство, год, язык." %}</span>
+      <span class="card-go" aria-hidden="true">→</span>
+    </a>
+
+    <a class="card" href="{% url 'authors:author_list' %}">
+      <span class="card-title">{% translate "Авторы" %}</span>
+      <span class="card-text">{% translate "Участники книг: авторы, составители, редакторы, переводчики." %}</span>
+      <span class="card-go" aria-hidden="true">→</span>
+    </a>
+  </div>
+{% endblock %}

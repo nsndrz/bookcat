@@ -1,43 +1,59 @@
+{% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}{{ edition.display_title }}{% endblock %}
+{% block title %}{{ edition.display_title }} — bookcat{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'books:edition_list' %}">← {% translate "Все издания" %}</a></p>
+  <p class="crumbs"><a href="{% url 'books:edition_list' %}">← {% translate "Все издания" %}</a></p>
 
   <h1>{{ edition.display_title }}{% if edition.subtitle %}. {{ edition.subtitle }}{% endif %}</h1>
 
   {% if edition.title and edition.title != edition.book.title %}
-    <p>
+    <p class="subtitle">
       {% translate "Оригинал" %}:
       <a href="{% url 'books:book_detail' edition.book.pk %}">{{ edition.book.title }}</a>
     </p>
   {% endif %}
 
   <h2>{% translate "Произведение" %}</h2>
-  <ul>
+  <ul class="roles">
     {% for c in edition.book.contributors.all %}
       <li>
         <a href="{{ c.author.get_absolute_url }}">{{ c.author.display_name }}</a>
-        — {{ c.get_role_display }}
+        <span class="role">— {{ c.get_role_display }}</span>
       </li>
     {% empty %}
-      <li>—</li>
+      <li class="muted">—</li>
     {% endfor %}
   </ul>
 
-{% if edition.book.series %}
-  <p>
-    {% translate "Цикл" %}:
-    {{ edition.book.series.title }}{% if edition.book.series_volume %}, {% translate "том" %} {{ edition.book.series_volume }}{% endif %}
-    {% with total=edition.book.series.total_books owned=edition.book.series.owned_books %}
-      {% if total %} ({{ owned }} {% translate "из" %} {{ total }}){% elif owned > 1 %} ({{ owned }} {% translate "кн. в каталоге" %}){% endif %}
-    {% endwith %}
-  </p>
-{% endif %}
+  {% if edition.book.series %}
+    <p>
+      {% translate "Цикл" %}:
+      {{ edition.book.series.title }}{% if edition.book.series_volume %}, {% translate "том" %} {{ edition.book.series_volume }}{% endif %}
+      {% with total=edition.book.series.total_books owned=edition.book.series.owned_books %}
+        {% if total %} <span class="muted">({{ owned }} {% translate "из" %} {{ total }})</span>
+        {% elif owned > 1 %} <span class="muted">({{ owned }} {% translate "кн. в каталоге" %})</span>{% endif %}
+      {% endwith %}
+    </p>
+  {% endif %}
+
+  {% with ec=edition.contributors.all %}
+    {% if ec %}
+      <h2>{% translate "Участники издания" %}</h2>
+      <ul class="roles">
+        {% for c in ec %}
+          <li>
+            <a href="{{ c.author.get_absolute_url }}">{{ c.author.display_name }}</a>
+            <span class="role">— {{ c.get_role_display }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
 
   <h2>{% translate "Издание" %}</h2>
-  <dl>
+  <dl class="meta">
     {% if edition.publisher %}
       <dt>{% translate "Издательство" %}</dt>
       <dd>{{ edition.publisher }}{% if edition.publisher_series %} — {{ edition.publisher_series }}{% endif %}</dd>
@@ -91,18 +107,19 @@
 
   {% if edition.notes %}
     <h2>{% translate "Заметки" %}</h2>
-    <p>{{ edition.notes|linebreaks }}</p>
+    <div class="notes">{{ edition.notes }}</div>
   {% endif %}
 
   {% with others=edition.book.editions.all %}
     {% if others|length > 1 %}
       <h2>{% translate "Другие издания этой книги" %}</h2>
-      <ul>
+      <ul class="roles">
         {% for e in others %}
           {% if e.pk != edition.pk %}
             <li>
-              <a href="{{ e.get_absolute_url }}">{{ e.display_title }}</a>{% if e.published_year %}, {{ e.published_year }}{% endif %}
-              {% if e.publisher %} — {{ e.publisher }}{% endif %}
+              <a href="{{ e.get_absolute_url }}">{{ e.display_title }}</a>
+              {% if e.published_year %}<span class="muted">, {{ e.published_year }}</span>{% endif %}
+              {% if e.publisher %}<span class="muted"> — {{ e.publisher }}</span>{% endif %}
             </li>
           {% endif %}
         {% endfor %}

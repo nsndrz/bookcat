@@ -1,34 +1,45 @@
+{% extends "base.html" %}
 {% load i18n %}
 
+{% block title %}{{ book.title }} — bookcat{% endblock %}
+
 {% block content %}
-  <h1>{{ book.title }}{% if book.subtitle %}. {{ book.subtitle }}{% endif %}</h1>
+  <p class="crumbs"><a href="{% url 'books:edition_list' %}">← {% translate "Все издания" %}</a></p>
+
+  <div class="page-head">
+    <p class="eyebrow">{% translate "Произведение" %}</p>
+    <h1>{{ book.title }}{% if book.subtitle %}. {{ book.subtitle }}{% endif %}</h1>
+  </div>
 
   <h2>{% translate "Участники" %}</h2>
-  <ul>
+  <ul class="roles">
     {% for c in book.contributors.all %}
       <li>
         <a href="{{ c.author.get_absolute_url }}">{{ c.author.display_name }}</a>
-        — {{ c.get_role_display }}
+        <span class="role">— {{ c.get_role_display }}</span>
       </li>
     {% empty %}
-      <li>—</li>
+      <li class="muted">—</li>
     {% endfor %}
   </ul>
 
   {% if book.series %}
-    <p>{% translate "Цикл" %}: {{ book.series.title }}{% if book.series_volume %}, {% translate "том" %} {{ book.series_volume }}{% endif %}</p>
+    <p>
+      {% translate "Цикл" %}: {{ book.series.title }}{% if book.series_volume %}, {% translate "том" %} {{ book.series_volume }}{% endif %}
+    </p>
   {% endif %}
 
   <h2>{% translate "Издания" %}</h2>
-  <ul>
+  <ul class="roles">
     {% for e in book.editions.all %}
       <li>
-        {{ e.display_title }}{% if e.published_year %}, {{ e.published_year }}{% endif %}
-        {% if e.pages %}, {{ e.pages }} {% translate "с." %}{% endif %}
-        {% if e.is_read %}({% translate "прочитано" %}){% endif %}
+        <a href="{{ e.get_absolute_url }}">{{ e.display_title }}</a>
+        {% if e.published_year %}<span class="muted">, {{ e.published_year }}</span>{% endif %}
+        {% if e.pages %}<span class="muted">, {{ e.pages }} {% translate "с." %}</span>{% endif %}
+        {% if e.is_read %}<span class="role">— {% translate "прочитано" %}</span>{% endif %}
       </li>
     {% empty %}
-      <li>—</li>
+      <li class="muted">—</li>
     {% endfor %}
   </ul>
 {% endblock %}

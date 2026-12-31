@@ -1,78 +1,90 @@
+{% extends "base.html" %}
 {% load i18n %}
-<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}">
-<head>
-  <meta charset="utf-8">
-  <title>{{ author.display_name }}</title>
-</head>
-<body>
-  <p><a href="{% url 'authors:author_list' %}">← {% translate "Все авторы" %}</a></p>
 
-  <h1>
-    {{ author.display_name }}
-    {% if author.is_pseudonym %}<em>({% translate "псевдоним" %})</em>{% endif %}
-  </h1>
+{% block title %}{{ author.display_name }} — bookcat{% endblock %}
+
+{% block content %}
+  <p class="crumbs"><a href="{% url 'authors:author_list' %}">← {% translate "Все авторы" %}</a></p>
+
+  <div class="page-head">
+    <p class="eyebrow">
+      {% if author.is_pseudonym %}{% translate "Псевдоним" %}{% else %}{% translate "Автор" %}{% endif %}
+    </p>
+    <h1>{{ author.display_name }}</h1>
+    {% if author.birth_year %}
+      <p class="lede">
+        {% if author.birth_precision == "day" %}
+          {{ author.birth_day }}.{{ author.birth_month }}.{{ author.birth_year }}
+        {% elif author.birth_precision == "month" %}
+          {{ author.birth_month }}.{{ author.birth_year }}
+        {% else %}
+          {{ author.birth_year }}
+        {% endif %}
+        {% if author.death_year %}
+          —
+          {% if author.death_day %}{{ author.death_day }}.{{ author.death_month }}.{{ author.death_year }}
+          {% elif author.death_month %}{{ author.death_month }}.{{ author.death_year }}
+          {% else %}{{ author.death_year }}{% endif %}
+        {% endif %}
+      </p>
+    {% endif %}
+  </div>
+
+  {% with contributions=author.book_contributions.all %}
+    {% if contributions %}
+      <h2>{% translate "Книги" %}</h2>
+      <ul class="roles">
+        {% for c in contributions %}
+          <li>
+            <a href="{% url 'books:book_detail' c.book.pk %}">{{ c.book.title }}</a>
+            <span class="role">— {{ c.get_role_display }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
 
   <h2>{% translate "Написания имени" %}</h2>
-  <table>
-    <tr>
-      <th>{% translate "Язык" %}</th>
-      <th>{% translate "Фамилия" %}</th>
-      <th>{% translate "Имя" %}</th>
-      <th>{% translate "Отчество" %}</th>
-      <th></th>
-    </tr>
-    {% for name in author.names.all %}
+  <table class="list">
+    <thead>
       <tr>
-        <td>{{ name.language }}</td>
-        <td>{{ name.last_name }}</td>
-        <td>{{ name.first_name }}</td>
-        <td>{{ name.middle_name }}</td>
-        <td>{% if name.is_native %}{% translate "родное" %}{% endif %}</td>
+        <th>{% translate "Язык" %}</th>
+        <th>{% translate "ФИО" %}</th>
+        <th></th>
       </tr>
-    {% endfor %}
-  </table>
-
-  <h2>{% translate "Даты" %}</h2>
-  <table>
-    <tr>
-      <th></th>
-      <th>{% translate "Год" %}</th>
-      <th>{% translate "Месяц" %}</th>
-      <th>{% translate "День" %}</th>
-    </tr>
-    <tr>
-      <th>{% translate "Рождение" %}</th>
-      <td>{{ author.birth_year|default_if_none:"—" }}</td>
-      <td>{{ author.birth_month|default_if_none:"—" }}</td>
-      <td>{{ author.birth_day|default_if_none:"—" }}</td>
-    </tr>
-    <tr>
-      <th>{% translate "Смерть" %}</th>
-      <td>{{ author.death_year|default_if_none:"—" }}</td>
-      <td>{{ author.death_month|default_if_none:"—" }}</td>
-      <td>{{ author.death_day|default_if_none:"—" }}</td>
-    </tr>
-  </table>
-
-  {% if author.is_pseudonym %}
-    <h2>{% translate "Реальные авторы" %}</h2>
-    <ul>
-      {% for real in author.real_authors.all %}
-        <li><a href="{{ real.get_absolute_url }}">{{ real.display_name }}</a></li>
+    </thead>
+    <tbody>
+      {% for name in author.names.all %}
+        <tr>
+          <td class="num">{{ name.language }}</td>
+          <td>{{ name.full_name }}</td>
+          <td>{% if name.is_native %}<span class="tag">{% translate "родное" %}</span>{% endif %}</td>
+        </tr>
       {% empty %}
-        <li>—</li>
+        <tr><td colspan="3" class="empty">{% translate "Написаний нет." %}</td></tr>
       {% endfor %}
-    </ul>
-  {% endif %}
+    </tbody>
+  </table>
 
-  <h2>{% translate "Псевдонимы" %}</h2>
-  <ul>
-    {% for pseudo in author.pseudonyms.all %}
-      <li><a href="{{ pseudo.get_absolute_url }}">{{ pseudo.display_name }}</a></li>
-    {% empty %}
-      <li>—</li>
-    {% endfor %}
-  </ul>
-</body>
-</html>
+  {% with reals=author.real_authors.all %}
+    {% if reals %}
+      <h2>{% translate "Реальные авторы" %}</h2>
+      <ul class="roles">
+        {% for real in reals %}
+          <li><a href="{{ real.get_absolute_url }}">{{ real.display_name }}</a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  {% with pseudonyms=author.pseudonyms.all %}
+    {% if pseudonyms %}
+      <h2>{% translate "Псевдонимы" %}</h2>
+      <ul class="roles">
+        {% for pseudo in pseudonyms %}
+          <li><a href="{{ pseudo.get_absolute_url }}">{{ pseudo.display_name }}</a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+{% endblock %}

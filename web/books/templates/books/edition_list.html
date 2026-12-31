@@ -1,21 +1,31 @@
+{% extends "base.html" %}
 {% load i18n %}
 
-{% block content %}
-  <h1>{% translate "В наличии" %}</h1>
+{% block title %}{% translate "Библиотека" %} — bookcat{% endblock %}
 
-  <form method="get">
-    <input type="search" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Заголовок' %}">
+{% block content %}
+  <div class="page-head">
+    <p class="eyebrow">{% translate "Каталог" %}</p>
+    <h1>{% translate "В наличии" %}</h1>
+    <p class="lede">
+      {% if paginator %}{% translate "Всего" %}: {{ paginator.count }}{% else %}—{% endif %}
+    </p>
+  </div>
+
+  <form class="search" method="get" role="search">
+    <input type="search" name="q" value="{{ request.GET.q|default:'' }}"
+           placeholder="{% translate 'Заголовок' %}" aria-label="{% translate 'Заголовок' %}">
     <button type="submit">{% translate "Найти" %}</button>
   </form>
 
-  <table>
+  <table class="list">
     <thead>
       <tr>
         <th>{% translate "Заголовок" %}</th>
         <th>{% translate "Авторы" %}</th>
-        <th>{% translate "Издательство" %}</th>
+        <th class="col-publisher">{% translate "Издательство" %}</th>
         <th>{% translate "Год" %}</th>
-        <th>{% translate "Язык" %}</th>
+        <th class="col-language">{% translate "Язык" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -24,31 +34,37 @@
           <td>
             <a href="{% url 'books:edition_detail' e.pk %}">{{ e.display_title }}</a>
             {% if e.title and e.title != e.book.title %}
-              <br><small>{{ e.book.title }}</small>
+              <span class="t-sub">{{ e.book.title }}</span>
             {% endif %}
           </td>
           <td>
-            {% for c in e.book.contributors.all %}
-              {% if c.role == "author" %}
-                <a href="{{ c.author.get_absolute_url }}">{{ c.author.display_name }}</a>{% if not forloop.last %}, {% endif %}
-              {% endif %}
-            {% endfor %}
+            <span class="authors">
+              {% for c in e.book.contributors.all %}
+                {% if c.role == "author" %}
+                  <a href="{{ c.author.get_absolute_url }}">{{ c.author.display_name }}</a>
+                {% endif %}
+              {% endfor %}
+            </span>
           </td>
-          <td>{{ e.publisher|default:"—" }}</td>
-          <td>{{ e.published_year|default:"—" }}</td>
-          <td>{{ e.get_language_display|default:"—" }}</td>
+          <td class="col-publisher">{{ e.publisher|default:"—" }}</td>
+          <td class="num">{{ e.published_year|default:"—" }}</td>
+          <td class="col-language">{{ e.get_language_display|default:"—" }}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="5">{% translate "Ничего не найдено." %}</td></tr>
+        <tr><td colspan="5" class="empty">{% translate "Ничего не найдено." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
 
   {% if is_paginated %}
-    <p>
-      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">←</a>{% endif %}
-      {{ page_obj.number }} / {{ paginator.num_pages }}
-      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">→</a>{% endif %}
-    </p>
+    <nav class="pager">
+      {% if page_obj.has_previous %}
+        <a href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">← {% translate "Назад" %}</a>
+      {% endif %}
+      <span class="pos">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">{% translate "Вперёд" %} →</a>
+      {% endif %}
+    </nav>
   {% endif %}
 {% endblock %}

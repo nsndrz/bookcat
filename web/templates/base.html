@@ -1,0 +1,128 @@
+{% load i18n static %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" data-theme-source="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}bookcat{% endblock %}</title>
+  <script>
+    (function () {
+      var root = document.documentElement, stored = null;
+      try { stored = localStorage.getItem('bookcat-theme'); } catch (e) {}
+      if (stored === 'dark' || stored === 'light') {
+        root.setAttribute('data-theme', stored);
+        root.setAttribute('data-theme-source', 'manual');
+      } else {
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        root.setAttribute('data-theme-source', 'system');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="{% static 'css/bookcat.css' %}">
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <a class="brand" href="{% url 'books:edition_list' %}">
+        <span class="brand-mark" aria-hidden="true">b</span>
+        <span class="brand-name">bookcat</span>
+      </a>
+
+      <nav class="nav" aria-label="{% translate 'Разделы' %}">
+        <a href="{% url 'books:edition_list' %}"
+           {% if request.resolver_match.app_name == "books" %}aria-current="page"{% endif %}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H18a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H5.5A1.5 1.5 0 0 1 4 18.5z"/>
+            <path d="M8 3v17M4 17h15"/>
+          </svg>
+          <span>{% translate "Библиотека" %}</span>
+        </a>
+
+        <a href="{% url 'authors:author_list' %}"
+           {% if request.resolver_match.app_name == "authors" %}aria-current="page"{% endif %}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.4"/>
+            <path d="M4.5 20.5c0-3.6 3.4-6.1 7.5-6.1s7.5 2.5 7.5 6.1"/>
+          </svg>
+          <span>{% translate "Авторы" %}</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false"
+              title="{% translate 'Переключить тему' %}"
+              data-label-dark="{% translate 'Тёмная тема' %}"
+              data-label-light="{% translate 'Светлая тема' %}">
+        <svg class="icon icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 13.4A8 8 0 1 1 10.6 4a6.4 6.4 0 0 0 9.4 9.4z"/>
+        </svg>
+        <svg class="icon icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.6"/>
+          <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/>
+        </svg>
+        <span class="theme-label">{% translate "Тёмная тема" %}</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <span>bookcat — {% translate "каталог домашней библиотеки" %}</span>
+      <span>{% now "Y" %}</span>
+    </footer>
+  </div>
+
+</div>
+
+<script>
+  (function () {
+    var btn = document.querySelector('[data-theme-toggle]');
+    if (!btn) return;
+    var root = document.documentElement;
+    var label = btn.querySelector('.theme-label');
+    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    function sync() {
+      var dark = root.getAttribute('data-theme') === 'dark';
+      var text = dark ? btn.dataset.labelLight : btn.dataset.labelDark;
+      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      btn.title = text;
+      if (label) label.textContent = text;
+    }
+
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      root.setAttribute('data-theme-source', 'manual');
+      try { localStorage.setItem('bookcat-theme', next); } catch (e) {}
+      sync();
+    });
+
+    if (mq) {
+      var onChange = function (e) {
+        if (root.getAttribute('data-theme-source') !== 'system') return;
+        root.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+        sync();
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
+
+    sync();
+  })();
+</script>
+</body>
+</html>

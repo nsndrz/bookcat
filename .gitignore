@@ -3,7 +3,7 @@ __pycache__/
 *.pyc
 *.pyo
 db.sqlite3
-staticfiles/
+collected_static/
 .idea/
 .venv/
 venv/

@@ -1,35 +1,42 @@
+{% extends "base.html" %}
 {% load i18n %}
-<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}">
-<head>
-  <meta charset="utf-8">
-  <title>{% translate "Авторы" %}</title>
-</head>
-<body>
-  <h1>{% translate "Авторы" %}</h1>
 
-  <ul>
+{% block title %}{% translate "Авторы" %} — bookcat{% endblock %}
+
+{% block content %}
+  <div class="page-head">
+    <p class="eyebrow">{% translate "Справочник" %}</p>
+    <h1>{% translate "Авторы" %}</h1>
+    <p class="lede">
+      {% if paginator %}{% translate "Всего" %}: {{ paginator.count }}{% else %}—{% endif %}
+    </p>
+  </div>
+
+  <ul class="roles">
     {% for author in authors %}
-      <li>
+      <li class="entry">
         <a href="{{ author.get_absolute_url }}">{{ author.display_name }}</a>
-        {% if author.is_pseudonym %}<em>({% translate "псевдоним" %})</em>{% endif %}
-        {% if author.birth_year %}— {{ author.birth_year }}{% if author.death_year %}–{{ author.death_year }}{% endif %}{% endif %}
+        {% if author.is_pseudonym %}<span class="tag">{% translate "псевдоним" %}</span>{% endif %}
+        {% if author.birth_year %}
+          <span class="years">
+            {{ author.birth_year }}{% if author.death_year %}–{{ author.death_year }}{% endif %}
+          </span>
+        {% endif %}
       </li>
     {% empty %}
-      <li>{% translate "Авторов пока нет." %}</li>
+      <li class="empty">{% translate "Авторов пока нет." %}</li>
     {% endfor %}
   </ul>
 
   {% if is_paginated %}
-    <p>
+    <nav class="pager">
       {% if page_obj.has_previous %}
-        <a href="?page={{ page_obj.previous_page_number }}">←</a>
+        <a href="?page={{ page_obj.previous_page_number }}">← {% translate "Назад" %}</a>
       {% endif %}
-      {{ page_obj.number }} / {{ paginator.num_pages }}
+      <span class="pos">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
       {% if page_obj.has_next %}
-        <a href="?page={{ page_obj.next_page_number }}">→</a>
+        <a href="?page={{ page_obj.next_page_number }}">{% translate "Вперёд" %} →</a>
       {% endif %}
-    </p>
+    </nav>
   {% endif %}
-</body>
-</html>
+{% endblock %}
