@@ -7,36 +7,27 @@
   <div class="page-head">
     <p class="eyebrow">{% translate "Справочник" %}</p>
     <h1>{% translate "Авторы" %}</h1>
-    <p class="lede">
-      {% if paginator %}{% translate "Всего" %}: {{ paginator.count }}{% else %}—{% endif %}
-    </p>
+    <p class="lede">{% translate "Всего" %}: {{ total }}</p>
   </div>
 
-  <ul class="roles">
-    {% for author in authors %}
-      <li class="entry">
-        <a href="{{ author.get_absolute_url }}">{{ author.display_name }}</a>
-        {% if author.is_pseudonym %}<span class="tag">{% translate "псевдоним" %}</span>{% endif %}
-        {% if author.birth_year %}
-          <span class="years">
-            {{ author.birth_year }}{% if author.death_year %}–{{ author.death_year }}{% endif %}
-          </span>
-        {% endif %}
-      </li>
-    {% empty %}
-      <li class="empty">{% translate "Авторов пока нет." %}</li>
-    {% endfor %}
-  </ul>
-
-  {% if is_paginated %}
-    <nav class="pager">
-      {% if page_obj.has_previous %}
-        <a href="?page={{ page_obj.previous_page_number }}">← {% translate "Назад" %}</a>
-      {% endif %}
-      <span class="pos">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
-      {% if page_obj.has_next %}
-        <a href="?page={{ page_obj.next_page_number }}">{% translate "Вперёд" %} →</a>
-      {% endif %}
-    </nav>
-  {% endif %}
+  {% for letter, items in groups %}
+    <section class="author-group">
+      <h2 id="letter-{{ letter }}">{{ letter }}</h2>
+      <ul class="roles">
+        {% for author in items %}
+          <li class="entry">
+            <a href="{{ author.get_absolute_url }}">{{ author.display_name }}</a>
+            {% if author.is_pseudonym %}<span class="tag">{% translate "псевдоним" %}</span>{% endif %}
+            {% if author.birth_year %}
+              <span class="years">
+                {{ author.birth_year }}{% if author.death_year %}–{{ author.death_year }}{% endif %}
+              </span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% empty %}
+    <p class="empty">{% translate "Авторов пока нет." %}</p>
+  {% endfor %}
 {% endblock %}

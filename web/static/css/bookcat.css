@@ -303,6 +303,7 @@ h2 {
 .empty { padding: 2rem 0; color: var(--muted); }
 
 .list .group th { padding-top: 1.5rem; text-align: left; border-bottom: 1px solid var(--border); }
+.author-group + .author-group { margin-top: 1.5rem; }
 
 /* ---------- пагинация ---------- */
 
