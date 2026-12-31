@@ -1,70 +1,85 @@
 {% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}{% translate "Библиотека" %} — bookcat{% endblock %}
-
 {% block content %}
-  <div class="page-head">
-    <p class="eyebrow">{% translate "Каталог" %}</p>
-    <h1>{% translate "В наличии" %}</h1>
-    <p class="lede">
-      {% if paginator %}{% translate "Всего" %}: {{ paginator.count }}{% else %}—{% endif %}
-    </p>
-  </div>
+{% translate "Без полки" as no_shelf_label %}
 
-  <form class="search" method="get" role="search">
-    <input type="search" name="q" value="{{ request.GET.q|default:'' }}"
-           placeholder="{% translate 'Заголовок' %}" aria-label="{% translate 'Заголовок' %}">
-    <button type="submit">{% translate "Найти" %}</button>
-  </form>
+<div class="page-head">
+  <p class="eyebrow">{% translate "Библиотека" %}</p>
+  <h1>{% translate "Издания" %}</h1>
+  <p class="lede">{% blocktranslate with n=paginator.count %}Всего: {{ n }}{% endblocktranslate %}</p>
+</div>
 
-  <table class="list">
-    <thead>
-      <tr>
-        <th>{% translate "Заголовок" %}</th>
-        <th>{% translate "Авторы" %}</th>
-        <th class="col-publisher">{% translate "Издательство" %}</th>
-        <th>{% translate "Год" %}</th>
-        <th class="col-language">{% translate "Язык" %}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for e in editions %}
-        <tr>
-          <td>
-            <a href="{% url 'books:edition_detail' e.pk %}">{{ e.display_title }}</a>
-            {% if e.title and e.title != e.book.title %}
-              <span class="t-sub">{{ e.book.title }}</span>
-            {% endif %}
-          </td>
-          <td>
-            <span class="authors">
-              {% for c in e.book.contributors.all %}
-                {% if c.role == "author" %}
-                  <a href="{{ c.author.get_absolute_url }}">{{ c.author.display_name }}</a>
-                {% endif %}
-              {% endfor %}
-            </span>
-          </td>
-          <td class="col-publisher">{{ e.publisher|default:"—" }}</td>
-          <td class="num">{{ e.published_year|default:"—" }}</td>
-          <td class="col-language">{{ e.get_language_display|default:"—" }}</td>
+<form class="search" method="get" role="search">
+  <input type="search" name="q" value="{{ q }}"
+         placeholder="{% translate 'Поиск по названию' %}"
+         aria-label="{% translate 'Поиск по названию' %}">
+  {% if group_by_shelf %}<input type="hidden" name="group" value="shelf">{% endif %}
+  <button type="submit">{% translate "Найти" %}</button>
+</form>
+
+<p>
+  <a class="tag" href="{% if group_by_shelf %}{% querystring group=None %}{% else %}{% querystring group='shelf' %}{% endif %}">
+    {% if group_by_shelf %}{% translate "Сплошным списком" %}{% else %}{% translate "Разбить по полкам" %}{% endif %}
+  </a>
+</p>
+
+{% if editions %}
+<table class="list">
+  <thead>
+    <tr>
+      <th>{% translate "Название" %}</th>
+      <th>{% translate "Авторы" %}</th>
+      <th>{% translate "Издательство" %}</th>
+      <th>{% translate "Год" %}</th>
+      <th>{% translate "Язык" %}</th>
+      {% if not group_by_shelf %}<th>{% translate "Полка" %}</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% if group_by_shelf %}
+      {% regroup editions by shelf as shelf_groups %}
+      {% for group in shelf_groups %}
+        <tr class="group">
+          <th colspan="5">{{ group.grouper|default:no_shelf_label }}</th>
         </tr>
-      {% empty %}
-        <tr><td colspan="5" class="empty">{% translate "Ничего не найдено." %}</td></tr>
+        {% for edition in group.list %}
+          <tr>
+            <td><a href="{% url 'books:edition_detail' edition.pk %}">{{ edition.title|default:edition.book.title }}</a></td>
+            <td>{% for c in edition.book.contributors.all %}<a href="{% url 'authors:author_detail' c.author.pk %}">{{ c.author }}</a>{% endfor %}</td>
+            <td>{{ edition.publisher|default:"" }}</td>
+            <td>{{ edition.published_year|default:"" }}</td>
+            <td>{{ edition.language|default:"" }}</td>
+          </tr>
+        {% endfor %}
       {% endfor %}
-    </tbody>
-  </table>
+    {% else %}
+      {% for edition in editions %}
+        <tr>
+          <td><a href="{% url 'books:edition_detail' edition.pk %}">{{ edition.title|default:edition.book.title }}</a></td>
+          <td>{% for c in edition.book.contributors.all %}<a href="{% url 'authors:author_detail' c.author.pk %}">{{ c.author }}</a>{% endfor %}</td>
+          <td>{{ edition.publisher|default:"" }}</td>
+          <td>{{ edition.published_year|default:"" }}</td>
+          <td>{{ edition.language|default:"" }}</td>
+          <td>{{ edition.shelf|default:"" }}</td>
+        </tr>
+      {% endfor %}
+    {% endif %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">{% translate "Ничего не найдено." %}</p>
+{% endif %}
 
-  {% if is_paginated %}
-    <nav class="pager">
-      {% if page_obj.has_previous %}
-        <a href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">← {% translate "Назад" %}</a>
-      {% endif %}
-      <span class="pos">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
-      {% if page_obj.has_next %}
-        <a href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">{% translate "Вперёд" %} →</a>
-      {% endif %}
-    </nav>
+{% if is_paginated %}
+<nav class="pager">
+  {% if page_obj.has_previous %}
+    <a href="{% querystring page=page_obj.previous_page_number %}">{% translate "Назад" %}</a>
   {% endif %}
+  <span class="muted">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a href="{% querystring page=page_obj.next_page_number %}">{% translate "Вперёд" %}</a>
+  {% endif %}
+</nav>
+{% endif %}
 {% endblock %}

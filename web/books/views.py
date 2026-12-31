@@ -11,21 +11,39 @@ class EditionList(ListView):
     context_object_name = "editions"
     paginate_by = 50
 
+    def group_by_shelf(self):
+        return self.request.GET.get("group") == "shelf"
+
     def get_queryset(self):
         qs = (
-            Edition.objects.select_related("book", "publisher", "publisher_series")
+            Edition.objects.select_related(
+                "book", "publisher", "publisher_series", "shelf"
+            )
             .prefetch_related("book__contributors__author__names")
             .annotate(
                 sort_title=Coalesce(NullIf("title", Value("")), F("book__title"))
             )
-            .order_by("sort_title", "published_year")
         )
         q = self.request.GET.get("q", "").strip()
         if q:
             qs = qs.filter(
                 Q(sort_title__icontains=q) | Q(book__title__icontains=q)
             )
-        return qs
+        if self.group_by_shelf():
+            # {% regroup %} не сортирует вход: полки обязаны идти подряд,
+            # поэтому полка становится первым ключом, а прежний порядок — после неё
+            return qs.order_by(
+                F("shelf__name").asc(nulls_last=True),
+                "sort_title",
+                "published_year",
+            )
+        return qs.order_by("sort_title", "published_year")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["q"] = self.request.GET.get("q", "").strip()
+        context["group_by_shelf"] = self.group_by_shelf()
+        return context
 
 
 class EditionDetail(DetailView):
@@ -35,12 +53,13 @@ class EditionDetail(DetailView):
 
     def get_queryset(self):
         return Edition.objects.select_related(
-            "book", "publisher", "publisher_series"
+            "book", "publisher", "publisher_series", "shelf"
         ).prefetch_related(
             "book__contributors__author__names",
             "book__editions__publisher",
             "contributors__author__names",
         )
+
 
 class BookDetail(DetailView):
     model = Book
@@ -52,4 +71,5 @@ class BookDetail(DetailView):
             "contributors__author__names",
             "editions__publisher",
             "editions__publisher_series",
+            "editions__shelf",
         )

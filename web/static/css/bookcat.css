@@ -51,7 +51,7 @@ a:hover { text-decoration: underline; text-underline-offset: .18em; }
 .layout {
   display: grid;
   grid-template-columns: var(--sidebar) minmax(0, 1fr);
-  max-width: 82rem;
+  max-width: 88rem;
   margin: 0 auto;
   min-height: 100vh;
 }
@@ -76,12 +76,14 @@ a:hover { text-decoration: underline; text-underline-offset: .18em; }
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 1.9rem;
+  min-width: 1.9rem;
   height: 1.9rem;
+  padding: 0 .32rem;
   border-radius: 6px;
   background: var(--accent-soft);
   color: var(--accent);
-  font: 600 1rem/1 var(--serif);
+  font: 600 .9rem/1 var(--serif);
+  letter-spacing: -.02em;
 }
 
 .brand-name { font: 600 1.05rem/1 var(--serif); }
@@ -132,7 +134,7 @@ a:hover { text-decoration: underline; text-underline-offset: .18em; }
 .content {
   flex: 1 0 auto;
   width: 100%;
-  max-width: 46rem;
+  max-width: 62rem;
   margin: 0 auto;
   padding: 3.5rem 2.5rem 4.5rem;
 }
@@ -140,7 +142,7 @@ a:hover { text-decoration: underline; text-underline-offset: .18em; }
 .footer {
   flex: none;
   width: 100%;
-  max-width: 46rem;
+  max-width: 62rem;
   margin: 0 auto;
   padding: 1.5rem 2.5rem 2rem;
   border-top: 1px solid var(--border-soft);
@@ -299,6 +301,8 @@ h2 {
 .authors { display: flex; flex-wrap: wrap; gap: .1rem .6rem; }
 
 .empty { padding: 2rem 0; color: var(--muted); }
+
+.list .group th { padding-top: 1.5rem; text-align: left; border-bottom: 1px solid var(--border); }
 
 /* ---------- пагинация ---------- */
 

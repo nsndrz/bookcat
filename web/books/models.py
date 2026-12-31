@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -15,6 +16,19 @@ from .validators import (
 )
 
 YEAR_VALIDATORS = [MinValueValidator(1), MaxValueValidator(2100)]
+
+
+class Shelf(models.Model):
+    name = models.CharField(_("полка"), max_length=50, unique=True)
+    note = models.TextField(_("примечание"), blank=True)
+
+    class Meta:
+        verbose_name = _("полка")
+        verbose_name_plural = _("полки")
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
 
 
 class BookContributorRole(models.TextChoices):
@@ -251,6 +265,15 @@ class Edition(models.Model):
     notes = models.TextField(_("примечания"), blank=True)
     created_at = models.DateTimeField(_("создано"), auto_now_add=True)
     updated_at = models.DateTimeField(_("изменено"), auto_now=True)
+
+    shelf = models.ForeignKey(
+        Shelf,
+        verbose_name=_("полка"),
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="editions",
+    )
 
     class Meta:
         verbose_name = _("издание")

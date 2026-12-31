@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db.models import Count
 from django.utils.translation import gettext_lazy as _
 
 from .models import (
@@ -8,7 +9,21 @@ from .models import (
     EditionContributor,
     Publisher,
     PublisherSeries,
+    Shelf,
 )
+
+
+@admin.register(Shelf)
+class ShelfAdmin(admin.ModelAdmin):
+    list_display = ("name", "note", "n_editions")
+    search_fields = ("name",)
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(n=Count("editions"))
+
+    @admin.display(description=_("изданий"), ordering="n")
+    def n_editions(self, obj):
+        return obj.n
 
 
 class BookContributorInline(admin.TabularInline):
@@ -68,9 +83,10 @@ class BookAdmin(admin.ModelAdmin):
 
 @admin.register(Edition)
 class EditionAdmin(admin.ModelAdmin):
-    list_display = ("__str__", "book", "publisher", "published_year", "is_read")
-    list_select_related = ("book", "publisher")
-    list_filter = ("is_read", "language", "cover_type")
+    list_display = ("__str__", "book", "publisher", "published_year", "is_read", "shelf")
+    list_editable = ("shelf",)
+    list_select_related = ("book", "publisher", "shelf")
+    list_filter = ("is_read", "language", "cover_type", "shelf")
     search_fields = ("title", "book__title", "isbn_10", "isbn_13", "publisher__name")
     autocomplete_fields = ("book", "publisher", "publisher_series")
 
