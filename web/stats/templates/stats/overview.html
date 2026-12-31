@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">{% translate "Библиотека" %}</p>
+  <h1>{% translate "Статистика" %}</h1>
+  <p class="lede">{% translate "Сводка по фонду: сколько книг учтено и на каких языках они изданы." %}</p>
+</div>
+
+{% for panel in panels %}
+<section class="stats-panel" id="stats-{{ panel.key }}">
+  <h2>{{ panel.title }}</h2>
+
+  {% if panel.kind == "cards" %}
+    <div class="stat-cards">
+      {% for card in panel.cards %}
+      <div class="stat-card">
+        <span class="stat-value">{{ card.value }}</span>
+        <span class="stat-label">{{ card.label }}</span>
+        {% if card.hint %}<span class="stat-hint muted">{{ card.hint }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+  {% elif panel.kind == "bars" %}
+    {% if panel.bars %}
+      <ul class="bars">
+        {% for bar in panel.bars %}
+        <li class="bar">
+          <span class="bar-label">{{ bar.label }}</span>
+          <span class="bar-track" aria-hidden="true">
+            <span class="bar-fill" style="width: {{ bar.percent }}%"></span>
+          </span>
+          <span class="bar-value">{{ bar.value }}<span class="muted"> · {{ bar.percent }}%</span></span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">{{ panel.empty }}</p>
+    {% endif %}
+    {% if panel.note %}<p class="muted stats-note">{{ panel.note }}</p>{% endif %}
+
+    {% elif panel.kind == "columns" %}
+    {% if panel.columns %}
+      <div class="chart-scroll">
+        <div class="chart" role="img" aria-label="{{ panel.title }}">
+          <div class="chart-plot">
+            {% for col in panel.columns %}
+            <div class="chart-col"{% if col.tooltip %} title="{{ col.tooltip }}"{% endif %}>
+              {% if col.value %}<span class="chart-bar" style="height: {{ col.percent }}%"></span>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <div class="chart-axis" aria-hidden="true">
+            {% for col in panel.columns %}
+            <div class="chart-col">
+              {% if col.label %}<span class="chart-tick">{{ col.label }}</span>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <p class="empty">{{ panel.empty }}</p>
+    {% endif %}
+    {% if panel.note %}<p class="muted stats-note">{{ panel.note }}</p>{% endif %}
+
+  {% endif %}
+</section>
+{% empty %}
+<p class="empty">{% translate "Статистика пока недоступна." %}</p>
+{% endfor %}
+{% endblock %}

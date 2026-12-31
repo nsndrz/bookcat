@@ -8,4 +8,5 @@ urlpatterns = [
     path("", TemplateView.as_view(template_name="home.html"), name="home"),
     path("authors/", include("authors.urls")),
     path("books/", include("books.urls")),
+    path("stats/", include("stats.urls")),
 ]

@@ -17,7 +17,8 @@ INSTALLED_APPS = [
     "authors",
     "core",
     "series",
-    "books"
+    "books",
+    "stats"
 ]
 
 MIDDLEWARE = [

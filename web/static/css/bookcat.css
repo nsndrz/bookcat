@@ -390,3 +390,159 @@ h2 {
 }
 
 .years { font-size: .8rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+
+/* Статистика */
+
+
+.stats-panel + .stats-panel {
+  margin-top: 2.5rem;
+}
+
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(127, 127, 127, 0.28);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.stat-value {
+  font-family: var(--serif);
+  font-size: 2rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  font-size: 0.95rem;
+}
+
+.stat-hint {
+  font-size: 0.8rem;
+}
+
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(6rem, 11rem) 1fr auto;
+  grid-template-areas: "label track value";
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.bar-label {
+  grid-area: label;
+  font-size: 0.9rem;
+}
+
+.bar-track {
+  grid-area: track;
+  height: 0.5rem;
+  border-radius: 0.25rem;
+  background: rgba(127, 127, 127, 0.22);
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.bar-value {
+  grid-area: value;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stats-note {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "label value"
+      "track track";
+  }
+}
+
+/* Столбчатая диаграмма по годам */
+
+/* Диаграмма по годам: один тонкий столбец на год, подписи вертикальные */
+.chart-scroll {
+  overflow-x: auto;
+}
+
+.chart {
+  display: inline-block;
+  min-width: 100%;
+}
+
+.chart-plot {
+  display: flex;
+  align-items: stretch;      /* было: flex-end — из-за этого процентная высота не резолвилась */
+  gap: 0.1rem;
+  height: 11rem;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.35);
+}
+
+.chart-axis {
+  display: flex;
+  gap: 0.1rem;
+  height: 3.2rem;
+  padding-top: 0.3rem;
+}
+
+.chart-col {
+  flex: 1 0 0.45rem;
+  min-width: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 0;
+}
+
+.chart-bar {
+  width: 100%;
+  background: currentColor;
+  opacity: 0.5;
+  border-radius: 0.15rem 0.15rem 0 0;
+}
+
+.chart-col:hover .chart-bar {
+  opacity: 0.85;
+}
+
+.chart-tick {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.65rem;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
