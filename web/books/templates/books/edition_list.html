@@ -46,7 +46,7 @@
         {% for edition in group.list %}
           <tr>
             <td><a href="{% url 'books:edition_detail' edition.pk %}">{{ edition.title|default:edition.book.title }}</a></td>
-            <td>{% for c in edition.book.contributors.all %}<a href="{% url 'authors:author_detail' c.author.pk %}">{{ c.author }}</a>{% endfor %}</td>
+            {% include "books/_contributors_cell.html" with book=edition.book %}
             <td>{{ edition.publisher|default:"" }}</td>
             <td>{{ edition.published_year|default:"" }}</td>
             <td>{{ edition.language|default:"" }}</td>
@@ -57,7 +57,7 @@
       {% for edition in editions %}
         <tr>
           <td><a href="{% url 'books:edition_detail' edition.pk %}">{{ edition.title|default:edition.book.title }}</a></td>
-          <td>{% for c in edition.book.contributors.all %}<a href="{% url 'authors:author_detail' c.author.pk %}">{{ c.author }}</a>{% endfor %}</td>
+          {% include "books/_contributors_cell.html" with book=edition.book %}
           <td>{{ edition.publisher|default:"" }}</td>
           <td>{{ edition.published_year|default:"" }}</td>
           <td>{{ edition.language|default:"" }}</td>

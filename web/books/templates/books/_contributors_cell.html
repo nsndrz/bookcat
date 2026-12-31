@@ -1,0 +1,1 @@
+<td>{% for c in book.contributors.all %}<a href="{% url 'authors:author_detail' c.author.pk %}">{{ c.author }}</a>{% if not forloop.last %}; {% endif %}{% endfor %}</td>
