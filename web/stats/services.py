@@ -26,6 +26,8 @@ TOP_PUBLISHERS = 8
 MIN_PLAUSIBLE_YEAR = 1000
 # Желаемое число подписей на оси.
 AXIS_LABELS = 12
+# Ширина столбца диаграммы годов написания.
+DECADE = 10
 
 def _percent(value: int, total: int) -> int:
     return round(value * 100 / total) if total else 0
@@ -164,11 +166,78 @@ def years_panel() -> Panel:
     )
 
 
+def written_years_panel() -> Panel:
+    """Распределение книг по десятилетиям написания.
+
+    Ось сплошная: пустые десятилетия остаются столбцами нулевой высоты,
+    чтобы хронология не сжималась. В отличие от years_panel, где единица
+    оси — год: издания лежат плотно, годы написания разрежены.
+    """
+    base = Book.objects.exclude(written_year__isnull=True)
+    rows = (
+        base.filter(written_year__gte=MIN_PLAUSIBLE_YEAR)
+        .values("written_year")
+        .annotate(n=Count("pk"))
+    )
+
+    buckets: dict[int, int] = {}
+    for row in rows:
+        decade = row["written_year"] // DECADE * DECADE
+        buckets[decade] = buckets.get(decade, 0) + row["n"]
+
+    notes = []
+    undated = Book.objects.filter(written_year__isnull=True).count()
+    if undated:
+        notes.append(_("Год написания не указан: %(n)s") % {"n": undated})
+    implausible = base.filter(written_year__lt=MIN_PLAUSIBLE_YEAR).count()
+    if implausible:
+        notes.append(_("Год вне диапазона: %(n)s") % {"n": implausible})
+
+    if not buckets:
+        return Panel(
+            key="written_years",
+            title=_("Годы написания"),
+            kind="columns",
+            empty=_("Ни у одной книги не указан год написания."),
+            note=" ".join(notes),
+        )
+
+    first, last = min(buckets), max(buckets)
+    starts = range(first, last + DECADE, DECADE)
+    peak = max(buckets.values())
+    label_step = _nice_step(len(starts))
+
+    columns = []
+    for index, start in enumerate(starts):
+        value = buckets.get(start, 0)
+        columns.append(
+            Column(
+                label=str(start) if index % label_step == 0 else "",
+                value=value,
+                percent=max(round(value * 100 / peak), 3) if value else 0,
+                tooltip=_("%(lo)s–%(hi)s: %(n)s")
+                % {"lo": start, "hi": start + DECADE - 1, "n": value},
+            )
+        )
+
+    notes.append(
+        _("Диапазон: %(lo)s–%(hi)s") % {"lo": first, "hi": last + DECADE - 1}
+    )
+    return Panel(
+        key="written_years",
+        title=_("Годы написания"),
+        kind="columns",
+        columns=columns,
+        note=" ".join(notes),
+    )
+
+
 PANEL_BUILDERS: list[Callable[[], Panel]] = [
     totals_panel,
     languages_panel,
     publishers_panel,
     years_panel,
+    written_years_panel,
 ]
 
 
