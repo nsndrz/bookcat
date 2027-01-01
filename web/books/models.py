@@ -31,8 +31,6 @@ class Shelf(models.Model):
 
 class BookContributorRole(models.TextChoices):
     AUTHOR = "author", _("автор")
-    COMPILER = "compiler", _("составитель")
-    EDITOR = "editor", _("редактор")
 
 
 class EditionContributorRole(models.TextChoices):
@@ -128,6 +126,10 @@ class Book(models.Model):
 
     def get_absolute_url(self):
         return reverse("books:book_detail", args=[self.pk])
+
+    def author_names(self):
+        """Авторы произведения одной строкой, для списков."""
+        return [c.author for c in self.contributors.all() if c.role == BookContributorRole.AUTHOR]
 
 
 class BookContributor(models.Model):

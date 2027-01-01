@@ -38,7 +38,7 @@ of the edition.
 Requirements: Docker with the Compose plugin, git.
 
 ```bash
-git clone https://github.com/sndrz/bookcat.git
+git clone https://github.com/nsndrz/bookcat.git
 cd bookcat
 cp .env.example .env
 ```

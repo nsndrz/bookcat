@@ -89,6 +89,7 @@ class EditionAdmin(admin.ModelAdmin):
     list_filter = ("is_read", "language", "content_type", "cover_type", "shelf")
     search_fields = ("title", "book__title", "isbn_10", "isbn_13", "publisher__name")
     autocomplete_fields = ("book", "publisher", "publisher_series")
+    inlines = (EditionContributorInline,)
 
 
 @admin.register(Publisher)
