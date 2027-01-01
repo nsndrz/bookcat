@@ -12,7 +12,7 @@ from typing import Callable
 from django.db.models import Count
 from django.utils.translation import gettext as _
 
-from books.models import Book, Edition
+from books.models import Book, Edition, EditionContent
 
 from .panels import Bar, Card, Column, Panel
 
@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 # Сколько строк показывать поимённо; остальные сворачиваются в одну.
 TOP_LANGUAGES = 8
 TOP_PUBLISHERS = 8
+TOP_CONTENT_TYPES = 8
 
 # Годы ниже этого считаем опечаткой и в диаграмму не пускаем.
 MIN_PLAUSIBLE_YEAR = 1000
@@ -79,6 +80,26 @@ def languages_panel() -> Panel:
     return Panel(
         key="languages",
         title=_("Языки изданий"),
+        kind="bars",
+        bars=[Bar(label=label, value=n, percent=_percent(n, total)) for label, n in items],
+        empty=_("Пока нет ни одного издания."),
+        note=_("Всего изданий: %(n)s") % {"n": total},
+    )
+
+
+def content_types_panel() -> Panel:
+    labels = {value: str(label) for value, label in EditionContent.choices}
+    rows = Edition.objects.values("content_type").annotate(n=Count("pk"))
+    items = [
+        (labels.get(row["content_type"]) or _("не указан"), row["n"])
+        for row in rows
+    ]
+    total = sum(n for _, n in items)
+    items = _collapse(items, TOP_CONTENT_TYPES, _("другие типы"))
+
+    return Panel(
+        key="content_types",
+        title=_("Типы содержания"),
         kind="bars",
         bars=[Bar(label=label, value=n, percent=_percent(n, total)) for label, n in items],
         empty=_("Пока нет ни одного издания."),
@@ -234,6 +255,7 @@ def written_years_panel() -> Panel:
 PANEL_BUILDERS: list[Callable[[], Panel]] = [
     totals_panel,
     languages_panel,
+    content_types_panel,
     publishers_panel,
     years_panel,
     written_years_panel,
