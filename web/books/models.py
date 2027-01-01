@@ -6,8 +6,6 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.urls import reverse
 
-from core.languages import LANGUAGE_CHOICES
-
 from .validators import (
     isbn13_from_isbn10,
     normalize_isbn,
@@ -63,11 +61,13 @@ class Book(models.Model):
         help_text=_("Заголовок на языке оригинала."),
     )
 
-    original_language = models.CharField(
-        _("язык оригинала"),
-        max_length=8,
-        choices=LANGUAGE_CHOICES,
+    original_language = models.ForeignKey(
+        "core.Language",
+        on_delete=models.PROTECT,
+        null=True,
         blank=True,
+        related_name="original_books",
+        verbose_name=_("язык оригинала"),
         help_text=_("Язык, на котором произведение написано."),
     )
     subtitle = models.CharField(_("подзаголовок"), max_length=500, blank=True)
@@ -240,8 +240,13 @@ class Edition(models.Model):
     cover_type = models.CharField(
         _("тип обложки"), max_length=16, choices=CoverType, blank=True
     )
-    language = models.CharField(
-        _("язык издания"), max_length=8, choices=LANGUAGE_CHOICES, blank=True
+    language = models.ForeignKey(
+        "core.Language",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="editions",
+        verbose_name=_("язык издания"),
     )
     pages = models.PositiveIntegerField(
         _("число страниц"), null=True, blank=True, validators=[MinValueValidator(1)]

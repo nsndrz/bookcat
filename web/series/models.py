@@ -2,8 +2,6 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from core.languages import LANGUAGE_CHOICES
-
 
 class Series(models.Model):
     """Авторский цикл. Название уникально: в цикл могут входить книги разных авторов."""
