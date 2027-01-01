@@ -37,6 +37,7 @@ class EditionContributorRole(models.TextChoices):
     TRANSLATOR = "translator", _("переводчик")
     EDITOR = "editor", _("редактор")
     ILLUSTRATOR = "illustrator", _("иллюстратор")
+    COMPILER = "compiler", _("составитель")
 
 
 class CoverType(models.TextChoices):
@@ -59,6 +60,8 @@ class EditionContent(models.TextChoices):
     TEXTBOOK = "textbook", _("учебник")
     REFERENCE = "reference", _("справочник")
     COLLECTED_WORKS = "collected_works", _("собрание сочинений")
+    COLLECTED_LECTURES = "collected_lectures", _("собрание лекций")
+    NON_FICTION = "non_fiction", _("документальное")
 
 
 class Book(models.Model):
