@@ -69,10 +69,9 @@ def totals_panel() -> Panel:
 
 
 def languages_panel() -> Panel:
-    labels = _language_labels()
-    rows = Edition.objects.values("language").annotate(n=Count("pk"))
+    rows = Edition.objects.values("language__name").annotate(n=Count("pk"))
     items = [
-        (labels.get(row["language"]) or _("не указан"), row["n"]) for row in rows
+        (row["language__name"] or _("не указан"), row["n"]) for row in rows
     ]
     total = sum(n for _, n in items)
     items = _collapse(items, TOP_LANGUAGES, _("другие языки"))

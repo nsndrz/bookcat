@@ -16,9 +16,7 @@ class EditionList(ListView):
 
     def get_queryset(self):
         qs = (
-            Edition.objects.select_related(
-                "book", "publisher", "publisher_series", "shelf"
-            )
+            Edition.objects.select_related("book", "publisher", "publisher_series", "shelf", "language")
             .prefetch_related("book__contributors__author__names")
             .annotate(
                 sort_title=Coalesce(NullIf("title", Value("")), F("book__title"))
@@ -52,13 +50,12 @@ class EditionDetail(DetailView):
     context_object_name = "edition"
 
     def get_queryset(self):
-        return Edition.objects.select_related(
-            "book", "publisher", "publisher_series", "shelf"
-        ).prefetch_related(
+        return (Edition.objects.select_related("book", "publisher", "publisher_series", "shelf", "language")
+        .prefetch_related(
             "book__contributors__author__names",
             "book__editions__publisher",
             "contributors__author__names",
-        )
+        ))
 
 
 class BookDetail(DetailView):
@@ -67,9 +64,10 @@ class BookDetail(DetailView):
     context_object_name = "book"
 
     def get_queryset(self):
-        return Book.objects.select_related("series").prefetch_related(
+        return (Book.objects.select_related("series", "original_language")
+        .prefetch_related(
             "contributors__author__names",
             "editions__publisher",
             "editions__publisher_series",
             "editions__shelf",
-        )
+        ))
