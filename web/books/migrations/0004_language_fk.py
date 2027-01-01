@@ -35,6 +35,8 @@ def fk_to_codes(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
+    atomic = False
+
     dependencies = [
         ("books", "0003_shelf_edition_shelf"),
         ("core", "0002_seed_languages"),
