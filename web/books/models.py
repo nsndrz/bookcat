@@ -51,6 +51,18 @@ class CoverType(models.TextChoices):
     OTHER = "other", _("другая")
 
 
+class EditionContent(models.TextChoices):
+    NOVEL = "novel", _("роман")
+    NOVELLA = "novella", _("повесть")
+    COLLECTION = "collection", _("сборник")
+    SHORT_STORIES = "short_stories", _("сборник рассказов")
+    MEMOIRS = "memoirs", _("мемуары")
+    MONOGRAPH = "monograph", _("монография")
+    TEXTBOOK = "textbook", _("учебник")
+    REFERENCE = "reference", _("справочник")
+    COLLECTED_WORKS = "collected_works", _("собрание сочинений")
+
+
 class Book(models.Model):
     """Произведение — существует независимо от конкретного издания."""
 
@@ -240,6 +252,15 @@ class Edition(models.Model):
     cover_type = models.CharField(
         _("тип обложки"), max_length=16, choices=CoverType, blank=True
     )
+
+    content_type = models.CharField(
+        _("тип содержания"),
+        max_length=20,
+        choices=EditionContent,
+        blank=True,
+        default="",
+    )
+    
     language = models.ForeignKey(
         "core.Language",
         on_delete=models.PROTECT,

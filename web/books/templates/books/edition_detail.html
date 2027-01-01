@@ -69,6 +69,11 @@
       <dd>{{ edition.language }}</dd>
     {% endif %}
 
+    {% if edition.content_type %}
+      <dt>{% translate "Тип содержания" %}</dt>
+      <dd>{{ edition.get_content_type_display }}</dd>
+    {% endif %}
+
     {% if edition.pages %}
       <dt>{% translate "Страниц" %}</dt>
       <dd>{{ edition.pages }}</dd>

@@ -1,0 +1,933 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2027-01-01 16:28+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
+"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+#: .\authors\admin.py:24
+msgid "даты жизни"
+msgstr ""
+
+#: .\authors\admin.py:38 .\authors\templates\authors\author_detail.html:52
+msgid "ФИО"
+msgstr ""
+
+#: .\authors\apps.py:8 .\authors\models.py:195
+msgid "авторы"
+msgstr ""
+
+#: .\authors\models.py:15
+msgid "Код языка в формате BCP-47, например: ru, en, zh-hans, de-ch."
+msgstr ""
+
+#: .\authors\models.py:58 .\authors\models.py:194 .\books\models.py:33
+msgid "автор"
+msgstr ""
+
+#: .\authors\models.py:61 .\core\models.py:27
+msgid "язык"
+msgstr ""
+
+#: .\authors\models.py:65
+msgid "Код языка по BCP-47: ru, en, zh-hans."
+msgstr ""
+
+#: .\authors\models.py:68
+msgid "родное написание"
+msgstr ""
+
+#: .\authors\models.py:70
+msgid "Показывается, если для языка пользователя написания нет."
+msgstr ""
+
+#: .\authors\models.py:72
+msgid "фамилия"
+msgstr ""
+
+#: .\authors\models.py:73
+msgid "имя"
+msgstr ""
+
+#: .\authors\models.py:74
+msgid "отчество"
+msgstr ""
+
+#: .\authors\models.py:78
+msgid "ключ сортировки"
+msgstr ""
+
+#: .\authors\models.py:84
+msgid "написание ФИО"
+msgstr ""
+
+#: .\authors\models.py:85
+msgid "написания ФИО"
+msgstr ""
+
+#: .\authors\models.py:91
+msgid "Для этого языка у автора уже есть написание."
+msgstr ""
+
+#: .\authors\models.py:97
+msgid "Родное написание может быть только одно."
+msgstr ""
+
+#: .\authors\models.py:102
+msgid "Фамилия не может быть пустой."
+msgstr ""
+
+#: .\authors\models.py:154 .\authors\templates\authors\author_list.html:20
+msgid "псевдоним"
+msgstr ""
+
+#: .\authors\models.py:156
+msgid "Если включено, ниже указываются авторы, скрывающиеся под этим именем."
+msgstr ""
+
+#: .\authors\models.py:163
+msgid "реальные авторы"
+msgstr ""
+
+#: .\authors\models.py:167
+msgid "год рождения"
+msgstr ""
+
+#: .\authors\models.py:171
+msgid "месяц рождения"
+msgstr ""
+
+#: .\authors\models.py:175
+msgid "день рождения"
+msgstr ""
+
+#: .\authors\models.py:179
+msgid "год смерти"
+msgstr ""
+
+#: .\authors\models.py:183
+msgid "месяц смерти"
+msgstr ""
+
+#: .\authors\models.py:187
+msgid "день смерти"
+msgstr ""
+
+#: .\authors\models.py:203
+msgid "Месяц рождения указан без года."
+msgstr ""
+
+#: .\authors\models.py:208
+msgid "День рождения указан без месяца."
+msgstr ""
+
+#: .\authors\models.py:213
+msgid "Месяц смерти указан без года."
+msgstr ""
+
+#: .\authors\models.py:218
+msgid "День смерти указан без месяца."
+msgstr ""
+
+#: .\authors\models.py:227
+msgid "Год смерти раньше года рождения."
+msgstr ""
+
+#: .\authors\models.py:240
+#, python-format
+msgid "автор #%(pk)s"
+msgstr ""
+
+#: .\authors\models.py:240
+msgid "новый автор"
+msgstr ""
+
+#: .\authors\models.py:280
+msgid "Дата смерти раньше даты рождения."
+msgstr ""
+
+#: .\authors\models.py:284
+msgid "Автор не может быть псевдонимом самого себя."
+msgstr ""
+
+#: .\authors\models.py:287
+msgid "Указаны реальные авторы, но флаг «псевдоним» не стоит."
+msgstr ""
+
+#: .\authors\models.py:290
+msgid "Циклическая ссылка между псевдонимами."
+msgstr ""
+
+#: .\authors\templates\authors\author_detail.html:7
+msgid "Все авторы"
+msgstr ""
+
+#: .\authors\templates\authors\author_detail.html:11
+msgid "Псевдоним"
+msgstr ""
+
+#: .\authors\templates\authors\author_detail.html:11
+msgid "Автор"
+msgstr ""
+
+#: .\authors\templates\authors\author_detail.html:35
+msgid "Книги"
+msgstr ""
+
+#: .\authors\templates\authors\author_detail.html:47
+msgid "Написания имени"
+msgstr ""
+
+#: .\authors\templates\authors\author_detail.html:51
+#: .\books\templates\books\edition_detail.html:68
+#: .\books\templates\books\edition_list.html:35
+msgid "Язык"
+msgstr ""
+
+#: .\authors\templates\authors\author_detail.html:61
+msgid "родное"
+msgstr ""
+
+#: .\authors\templates\authors\author_detail.html:64
+msgid "Написаний нет."
+msgstr ""
+
+#: .\authors\templates\authors\author_detail.html:71
+msgid "Реальные авторы"
+msgstr ""
+
+#: .\authors\templates\authors\author_detail.html:82
+msgid "Псевдонимы"
+msgstr ""
+
+#: .\authors\templates\authors\author_list.html:4
+#: .\authors\templates\authors\author_list.html:9
+#: .\books\templates\books\edition_list.html:32 .\templates\base.html:51
+#: .\templates\home.html:23
+msgid "Авторы"
+msgstr ""
+
+#: .\authors\templates\authors\author_list.html:8
+msgid "Справочник"
+msgstr ""
+
+#: .\authors\templates\authors\author_list.html:10
+msgid "Всего"
+msgstr ""
+
+#: .\authors\templates\authors\author_list.html:31
+msgid "Авторов пока нет."
+msgstr ""
+
+#: .\books\admin.py:24 .\books\admin.py:79
+msgid "изданий"
+msgstr ""
+
+#: .\books\admin.py:49
+msgid "Заголовок издания"
+msgstr ""
+
+#: .\books\admin.py:50
+msgid "Идентификаторы"
+msgstr ""
+
+#: .\books\admin.py:51
+msgid "Описание"
+msgstr ""
+
+#: .\books\admin.py:52 .\books\templates\books\edition_detail.html:105
+msgid "Приобретение"
+msgstr ""
+
+#: .\books\admin.py:53
+msgid "Чтение"
+msgstr ""
+
+#: .\books\admin.py:54
+msgid "Прочее"
+msgstr ""
+
+#: .\books\admin.py:67 .\books\templates\books\book_detail.html:28
+#: .\books\templates\books\edition_detail.html:32
+msgid "Цикл"
+msgstr ""
+
+#: .\books\admin.py:68
+msgid "Дата"
+msgstr ""
+
+#: .\books\models.py:20 .\books\models.py:24 .\books\models.py:297
+msgid "полка"
+msgstr ""
+
+#: .\books\models.py:21
+msgid "примечание"
+msgstr ""
+
+#: .\books\models.py:25
+msgid "полки"
+msgstr ""
+
+#: .\books\models.py:34
+msgid "составитель"
+msgstr ""
+
+#: .\books\models.py:35 .\books\models.py:40
+msgid "редактор"
+msgstr ""
+
+#: .\books\models.py:39
+msgid "переводчик"
+msgstr ""
+
+#: .\books\models.py:41
+msgid "иллюстратор"
+msgstr ""
+
+#: .\books\models.py:45
+msgid "твёрдая"
+msgstr ""
+
+#: .\books\models.py:46
+msgid "мягкая"
+msgstr ""
+
+#: .\books\models.py:47
+msgid "твёрдая с суперобложкой"
+msgstr ""
+
+#: .\books\models.py:48
+msgid "мягкая с суперобложкой"
+msgstr ""
+
+#: .\books\models.py:49
+msgid "интегральная"
+msgstr ""
+
+#: .\books\models.py:50
+msgid "кожаная"
+msgstr ""
+
+#: .\books\models.py:51
+msgid "другая"
+msgstr ""
+
+#: .\books\models.py:55
+msgid "роман"
+msgstr ""
+
+#: .\books\models.py:56
+msgid "повесть"
+msgstr ""
+
+#: .\books\models.py:57
+msgid "сборник"
+msgstr ""
+
+#: .\books\models.py:58
+msgid "сборник рассказов"
+msgstr ""
+
+#: .\books\models.py:59
+msgid "мемуары"
+msgstr ""
+
+#: .\books\models.py:60
+msgid "монография"
+msgstr ""
+
+#: .\books\models.py:61
+msgid "учебник"
+msgstr ""
+
+#: .\books\models.py:62
+msgid "справочник"
+msgstr ""
+
+#: .\books\models.py:63
+msgid "собрание сочинений"
+msgstr ""
+
+#: .\books\models.py:70
+msgid "заголовок"
+msgstr ""
+
+#: .\books\models.py:73
+msgid "Заголовок на языке оригинала."
+msgstr ""
+
+#: .\books\models.py:82
+msgid "язык оригинала"
+msgstr ""
+
+#: .\books\models.py:83
+msgid "Язык, на котором произведение написано."
+msgstr ""
+
+#: .\books\models.py:85
+msgid "подзаголовок"
+msgstr ""
+
+#: .\books\models.py:92
+msgid "авторы и участники"
+msgstr ""
+
+#: .\books\models.py:96
+msgid "год написания / первого издания"
+msgstr ""
+
+#: .\books\models.py:108 .\series\models.py:19
+msgid "цикл"
+msgstr ""
+
+#: .\books\models.py:111
+msgid "том в цикле"
+msgstr ""
+
+#: .\books\models.py:114
+msgid "Строкой: «1», «2а», «IV», «0.5»."
+msgstr ""
+
+#: .\books\models.py:117 .\books\models.py:292
+msgid "создано"
+msgstr ""
+
+#: .\books\models.py:118 .\books\models.py:293
+msgid "изменено"
+msgstr ""
+
+#: .\books\models.py:121 .\books\models.py:137 .\books\models.py:195
+msgid "книга"
+msgstr ""
+
+#: .\books\models.py:122
+msgid "книги"
+msgstr ""
+
+#: .\books\models.py:143 .\books\models.py:357
+msgid "участник"
+msgstr ""
+
+#: .\books\models.py:146 .\books\models.py:360
+msgid "роль"
+msgstr ""
+
+#: .\books\models.py:148 .\books\models.py:365 .\core\models.py:19
+msgid "порядок"
+msgstr ""
+
+#: .\books\models.py:151
+msgid "участник книги"
+msgstr ""
+
+#: .\books\models.py:152
+msgid "участники книги"
+msgstr ""
+
+#: .\books\models.py:173 .\books\models.py:218 .\books\models.py:385
+msgid "издательство"
+msgstr ""
+
+#: .\books\models.py:175
+msgid "название серии"
+msgstr ""
+
+#: .\books\models.py:178 .\books\models.py:249
+msgid "издательская серия"
+msgstr ""
+
+#: .\books\models.py:179
+msgid "издательские серии"
+msgstr ""
+
+#: .\books\models.py:199
+msgid "заголовок издания"
+msgstr ""
+
+#: .\books\models.py:204
+msgid "Заголовок на языке издания. Пусто — совпадает с заголовком книги."
+msgstr ""
+
+#: .\books\models.py:209
+msgid "подзаголовок издания"
+msgstr ""
+
+#: .\books\models.py:222
+msgid "год издания"
+msgstr ""
+
+#: .\books\models.py:226
+msgid "ISBN-10"
+msgstr ""
+
+#: .\books\models.py:232
+msgid "Цифры и X в конце; дефисы можно вводить, они отбрасываются."
+msgstr ""
+
+#: .\books\models.py:235
+msgid "ISBN-13"
+msgstr ""
+
+#: .\books\models.py:253
+msgid "тип обложки"
+msgstr ""
+
+#: .\books\models.py:257
+msgid "тип содержания"
+msgstr ""
+
+#: .\books\models.py:270
+msgid "язык издания"
+msgstr ""
+
+#: .\books\models.py:273
+msgid "число страниц"
+msgstr ""
+
+#: .\books\models.py:276
+msgid "дата приобретения"
+msgstr ""
+
+#: .\books\models.py:279
+msgid "цена приобретения"
+msgstr ""
+
+#: .\books\models.py:286
+msgid "валюта"
+msgstr ""
+
+#: .\books\models.py:288 .\books\templates\books\book_detail.html:39
+msgid "прочитано"
+msgstr ""
+
+#: .\books\models.py:289
+msgid "дата прочтения"
+msgstr ""
+
+#: .\books\models.py:291
+msgid "примечания"
+msgstr ""
+
+#: .\books\models.py:305 .\books\models.py:351
+msgid "издание"
+msgstr ""
+
+#: .\books\models.py:306
+msgid "издания"
+msgstr ""
+
+#: .\books\models.py:340
+#, python-format
+msgid "ISBN-13 не соответствует ISBN-10 (%(expected)s)."
+msgstr ""
+
+#: .\books\models.py:368
+msgid "участник издания"
+msgstr ""
+
+#: .\books\models.py:369
+msgid "участники издания"
+msgstr ""
+
+#: .\books\models.py:382 .\core\models.py:15
+msgid "название"
+msgstr ""
+
+#: .\books\models.py:386
+msgid "издательства"
+msgstr ""
+
+#: .\books\templates\books\book_detail.html:7
+#: .\books\templates\books\edition_detail.html:7
+msgid "Все издания"
+msgstr ""
+
+#: .\books\templates\books\book_detail.html:10
+#: .\books\templates\books\edition_detail.html:18
+msgid "Произведение"
+msgstr ""
+
+#: .\books\templates\books\book_detail.html:14
+msgid "Участники"
+msgstr ""
+
+#: .\books\templates\books\book_detail.html:28
+#: .\books\templates\books\edition_detail.html:33
+msgid "том"
+msgstr ""
+
+#: .\books\templates\books\book_detail.html:32
+#: .\books\templates\books\edition_list.html:9
+msgid "Издания"
+msgstr ""
+
+#: .\books\templates\books\book_detail.html:38
+msgid "с."
+msgstr ""
+
+#: .\books\templates\books\edition_detail.html:13
+msgid "Оригинал"
+msgstr ""
+
+#: .\books\templates\books\edition_detail.html:35
+msgid "из"
+msgstr ""
+
+#: .\books\templates\books\edition_detail.html:36
+msgid "кн. в каталоге"
+msgstr ""
+
+#: .\books\templates\books\edition_detail.html:43
+msgid "Участники издания"
+msgstr ""
+
+#: .\books\templates\books\edition_detail.html:55
+msgid "Издание"
+msgstr ""
+
+#: .\books\templates\books\edition_detail.html:58
+#: .\books\templates\books\edition_list.html:33
+msgid "Издательство"
+msgstr ""
+
+#: .\books\templates\books\edition_detail.html:63
+#: .\books\templates\books\edition_list.html:34
+msgid "Год"
+msgstr ""
+
+#: .\books\templates\books\edition_detail.html:73
+#: .\books\templates\books\edition_list.html:36
+msgid "Тип содержания"
+msgstr ""
+
+#: .\books\templates\books\edition_detail.html:78
+msgid "Страниц"
+msgstr ""
+
+#: .\books\templates\books\edition_detail.html:83
+msgid "Переплёт"
+msgstr ""
+
+#: .\books\templates\books\edition_detail.html:95 .\stats\services.py:64
+msgid "Прочитано"
+msgstr ""
+
+#: .\books\templates\books\edition_detail.html:98
+msgid "да"
+msgstr ""
+
+#: .\books\templates\books\edition_detail.html:100
+msgid "нет"
+msgstr ""
+
+#: .\books\templates\books\edition_detail.html:114
+msgid "Заметки"
+msgstr ""
+
+#: .\books\templates\books\edition_detail.html:120
+msgid "Другие издания этой книги"
+msgstr ""
+
+#: .\books\templates\books\edition_list.html:5
+msgid "Без полки"
+msgstr ""
+
+#: .\books\templates\books\edition_list.html:8
+#: .\stats\templates\stats\overview.html:6 .\templates\base.html:41
+#: .\templates\home.html:17
+msgid "Библиотека"
+msgstr ""
+
+#: .\books\templates\books\edition_list.html:10
+#, python-format
+msgid "Всего: %(n)s"
+msgstr ""
+
+#: .\books\templates\books\edition_list.html:15
+#: .\books\templates\books\edition_list.html:16
+msgid "Поиск по названию"
+msgstr ""
+
+#: .\books\templates\books\edition_list.html:18
+msgid "Найти"
+msgstr ""
+
+#: .\books\templates\books\edition_list.html:23
+msgid "Сплошным списком"
+msgstr ""
+
+#: .\books\templates\books\edition_list.html:23
+msgid "Разбить по полкам"
+msgstr ""
+
+#: .\books\templates\books\edition_list.html:31
+msgid "Название"
+msgstr ""
+
+#: .\books\templates\books\edition_list.html:37
+msgid "Полка"
+msgstr ""
+
+#: .\books\templates\books\edition_list.html:74
+msgid "Ничего не найдено."
+msgstr ""
+
+#: .\books\templates\books\edition_list.html:80
+msgid "Назад"
+msgstr ""
+
+#: .\books\templates\books\edition_list.html:84
+msgid "Вперёд"
+msgstr ""
+
+#: .\books\validators.py:32
+msgid "Некорректный ISBN-10 (не сходится контрольная цифра)."
+msgstr ""
+
+#: .\books\validators.py:38
+msgid "Некорректный ISBN-13 (не сходится контрольная цифра)."
+msgstr ""
+
+#: .\core\admin.py:17
+msgid "Показ"
+msgstr ""
+
+#: .\core\models.py:9
+msgid "код"
+msgstr ""
+
+#: .\core\models.py:12
+msgid "ISO 639-1 или 639-2: ru, en, de, zh."
+msgstr ""
+
+#: .\core\models.py:17
+msgid "Самоназвание: русский, English, Deutsch, 中文."
+msgstr ""
+
+#: .\core\models.py:21
+msgid "активен"
+msgstr ""
+
+#: .\core\models.py:23
+msgid "Неактивные языки не предлагаются при вводе, но остаются у книг."
+msgstr ""
+
+#: .\core\models.py:28
+msgid "языки"
+msgstr ""
+
+#: .\series\admin.py:17
+msgid "в каталоге"
+msgstr ""
+
+#: .\series\models.py:9
+msgid "название цикла"
+msgstr ""
+
+#: .\series\models.py:11
+msgid "книг в цикле"
+msgstr ""
+
+#: .\series\models.py:14
+msgid "Всего книг в цикле по данным автора/издателя. Пусто — неизвестно."
+msgstr ""
+
+#: .\series\models.py:16
+msgid "описание"
+msgstr ""
+
+#: .\series\models.py:20
+msgid "циклы"
+msgstr ""
+
+#: .\series\models.py:38
+#, python-format
+msgid ""
+"В цикле не может быть меньше книг (%(total)d), чем заведено в каталоге "
+"(%(owned)d)."
+msgstr ""
+
+#: .\stats\services.py:58
+msgid "Фонд"
+msgstr ""
+
+#: .\stats\services.py:61
+msgid "Всего книг"
+msgstr ""
+
+#: .\stats\services.py:61
+msgid "произведений в каталоге"
+msgstr ""
+
+#: .\stats\services.py:62
+msgid "Изданий"
+msgstr ""
+
+#: .\stats\services.py:62
+msgid "физических экземпляров"
+msgstr ""
+
+#: .\stats\services.py:66
+#, python-format
+msgid "%(p)s%% изданий"
+msgstr ""
+
+#: .\stats\services.py:75 .\stats\services.py:94
+msgid "не указан"
+msgstr ""
+
+#: .\stats\services.py:78
+msgid "другие языки"
+msgstr ""
+
+#: .\stats\services.py:82
+msgid "Языки изданий"
+msgstr ""
+
+#: .\stats\services.py:85 .\stats\services.py:105 .\stats\services.py:123
+msgid "Пока нет ни одного издания."
+msgstr ""
+
+#: .\stats\services.py:86 .\stats\services.py:106
+#, python-format
+msgid "Всего изданий: %(n)s"
+msgstr ""
+
+#: .\stats\services.py:98
+msgid "другие типы"
+msgstr ""
+
+#: .\stats\services.py:102
+msgid "Типы содержания"
+msgstr ""
+
+#: .\stats\services.py:113
+msgid "издательство не указано"
+msgstr ""
+
+#: .\stats\services.py:116
+msgid "остальные издательства"
+msgstr ""
+
+#: .\stats\services.py:120
+msgid "Издательства"
+msgstr ""
+
+#: .\stats\services.py:124
+#, python-format
+msgid "Всего издательств: %(n)s"
+msgstr ""
+
+#: .\stats\services.py:149
+#, python-format
+msgid "Год издания не указан: %(n)s"
+msgstr ""
+
+#: .\stats\services.py:152 .\stats\services.py:214
+#, python-format
+msgid "Год вне диапазона: %(n)s"
+msgstr ""
+
+#: .\stats\services.py:157 .\stats\services.py:182
+msgid "Годы изданий"
+msgstr ""
+
+#: .\stats\services.py:159
+msgid "Ни у одного издания не указан год."
+msgstr ""
+
+#: .\stats\services.py:175
+#, python-format
+msgid "%(y)s год: %(n)s"
+msgstr ""
+
+#: .\stats\services.py:179 .\stats\services.py:244
+#, python-format
+msgid "Диапазон: %(lo)s–%(hi)s"
+msgstr ""
+
+#: .\stats\services.py:211
+#, python-format
+msgid "Год написания не указан: %(n)s"
+msgstr ""
+
+#: .\stats\services.py:219 .\stats\services.py:248
+msgid "Годы написания"
+msgstr ""
+
+#: .\stats\services.py:221
+msgid "Ни у одной книги не указан год написания."
+msgstr ""
+
+#: .\stats\services.py:238
+#, python-format
+msgid "%(lo)s–%(hi)s: %(n)s"
+msgstr ""
+
+#: .\stats\templates\stats\overview.html:7 .\templates\base.html:61
+msgid "Статистика"
+msgstr ""
+
+#: .\stats\templates\stats\overview.html:8
+msgid "Сводка по фонду: сколько книг учтено и на каких языках они изданы."
+msgstr ""
+
+#: .\stats\templates\stats\overview.html:72
+msgid "Статистика пока недоступна."
+msgstr ""
+
+#: .\templates\base.html:33
+msgid "Разделы"
+msgstr ""
+
+#: .\templates\base.html:69
+msgid "Переключить тему"
+msgstr ""
+
+#: .\templates\base.html:70 .\templates\base.html:83
+msgid "Тёмная тема"
+msgstr ""
+
+#: .\templates\base.html:71
+msgid "Светлая тема"
+msgstr ""
+
+#: .\templates\base.html:94
+msgid "каталог домашней библиотеки"
+msgstr ""
+
+#: .\templates\home.html:8
+msgid "Домашняя библиотека"
+msgstr ""
+
+#: .\templates\home.html:9
+msgid "Каталог книг"
+msgstr ""
+
+#: .\templates\home.html:11
+msgid ""
+"Издания, авторы, циклы и издательские серии — в одном месте. Поиск по "
+"заголовку, выходные данные, отметки о прочтении."
+msgstr ""
+
+#: .\templates\home.html:18
+msgid "Все издания в наличии: авторы, издательство, год, язык."
+msgstr ""
+
+#: .\templates\home.html:24
+msgid "Участники книг: авторы, составители, редакторы, переводчики."
+msgstr ""

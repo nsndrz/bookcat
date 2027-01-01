@@ -48,7 +48,7 @@ class EditionInline(admin.StackedInline):
         (None, {"fields": ("publisher", "published_year", "publisher_series")}),
         (_("Заголовок издания"), {"fields": ("title", "subtitle")}),
         (_("Идентификаторы"), {"fields": ("isbn_10", "isbn_13")}),
-        (_("Описание"), {"fields": ("cover_type", "language", "pages")}),
+        (_("Описание"), {"fields": ("cover_type", "content_type", "language", "pages")}),
         (_("Приобретение"), {"fields": ("purchased_at", "price", "currency")}),
         (_("Чтение"), {"fields": ("is_read", "read_at")}),
         (_("Прочее"), {"fields": ("notes",)}),
@@ -86,7 +86,7 @@ class EditionAdmin(admin.ModelAdmin):
     list_display = ("__str__", "book", "publisher", "published_year", "is_read", "shelf")
     list_editable = ("shelf",)
     list_select_related = ("book", "publisher", "shelf")
-    list_filter = ("is_read", "language", "cover_type", "shelf")
+    list_filter = ("is_read", "language", "content_type", "cover_type", "shelf")
     search_fields = ("title", "book__title", "isbn_10", "isbn_13", "publisher__name")
     autocomplete_fields = ("book", "publisher", "publisher_series")
 
